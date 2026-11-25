@@ -56,21 +56,50 @@ Der **Sattel** sitzt außen auf der Rahmenspitze, über dem Kopfschutzband. Er h
 
 ## 3. Druckteile
 
-Material: **PETG** für alles (zäh, bricht nicht spröde, verträgt Saitenzug und Sonne besser als PLA). Wenn du TPU hast: Anschlagring daraus drucken, dann rutscht der Ball weniger.
-Einstellungen: Düse 0,4 mm, Schicht 0,2 mm. Keine Stützen nötig. Jeder Drucker ab 120 × 120 mm Bauraum reicht.
+### Druckdateien
 
-| Teil | Datei | Stück | Lage auf dem Druckbett | Füllung |
-|---|---|---|---|---|
-| Sattel | `stl/sattel.stl` | 1 | Flachseite unten | 100 % |
-| Gehäuse mit Greiferbasis | `stl/gehaeuse.stl` | 1 | Basis unten | 4 Wände, 25 % |
-| Kralle (Finger) | `stl/kralle.stl` | 4 | flach liegend | 5 Wände, 60 % |
-| Schieber | `stl/spule.stl` | 1 | Lasche oben | 100 % |
-| Koppelstange | `stl/koppel.stl` | 1 | flach | 100 % |
-| Anschlagring | `stl/anschlag.stl` | 1 | Flachseite unten | 100 % |
-| Elektronikträger | `stl/deck.stl` | 1 | flach | 100 % |
-| Tasterhalter | `stl/taster.stl` | 1 | Wölbung unten | 50 % |
+| Datei | Inhalt | Wann drucken |
+|---|---|---|
+| `druck/ballgreifer_druckplatte.3mf` | alle Teile außer dem Sattel: Gehäuse, 4 Krallen, Schieber, Koppelstange, Anschlagring, Elektronikträger, Tasterhalter | sofort, hängt nicht vom Schläger ab |
+| `druck/sattel_erst_nach_dem_messen.3mf` | Sattel | erst, wenn die Schlägermaße (Abschnitt 7) eingetragen sind |
 
-Die Dateien liegen schon in Drucklage. Alle Maße stehen als Parameter oben in `cad/greifer.scad` (kostenloses Programm OpenSCAD). `cad/export.sh` erzeugt STL und Bilder neu.
+Die Datei einfach im Slicer öffnen (Bambu Studio, PrusaSlicer, OrcaSlicer oder Cura). Die Teile liegen schon richtig gedreht auf der Platte, jedes ist ein eigenes Objekt mit Namen.
+
+![Druckplatte](bilder/07_druckplatte.png)
+
+- **Platzbedarf:** 153 × 183 mm, das höchste Teil (Gehäuse) ist 81 mm hoch. Passt auf Druckbetten ab etwa 20 × 20 cm. Bei einem kleineren Bett (z. B. Bambu A1 mini, 18 × 18 cm) im Slicer „Anordnen“ drücken und die Krallen auf eine zweite Platte schieben.
+- **Stützen:** keine. Die größten Brücken sind knapp 9 mm breit (Dächer der Krallen‑Schlitze). Die Unterseite des Tasterhalters darf leicht durchhängen, sie liegt am Griff an.
+- **Probe-Slice** (PrusaSlicer, Einstellungen wie unten, langsame Standard-Geschwindigkeiten): Druckplatte 135 g und etwa 12 h, Sattel 33 g und etwa 3,5 h. Auf schnellen Druckern geht es deutlich schneller.
+
+### Einstellungen
+
+Das PETG‑Standardprofil deines Slicers, dazu:
+
+| Einstellung | Wert |
+|---|---|
+| Material | PETG |
+| Düse / Schichthöhe | 0,4 mm / 0,2 mm |
+| Wände (Perimeter) | 4 |
+| Boden‑ und Deckschichten | je 5 |
+| Füllung | 40 %, Gyroid |
+| Stützen | aus |
+
+PETG ist zäh, bricht nicht spröde und verträgt den Saitenzug besser als PLA. Wenn du TPU hast, kannst du den Anschlagring daraus drucken, dann rutscht der Ball weniger.
+
+### Einzelteile
+
+| Teil | Datei | Stück |
+|---|---|---|
+| Sattel | `stl/sattel.stl` | 1 |
+| Gehäuse mit Greiferbasis | `stl/gehaeuse.stl` | 1 |
+| Kralle (Finger) | `stl/kralle.stl` | 4 |
+| Schieber | `stl/spule.stl` | 1 |
+| Koppelstange | `stl/koppel.stl` | 1 |
+| Anschlagring | `stl/anschlag.stl` | 1 |
+| Elektronikträger | `stl/deck.stl` | 1 |
+| Tasterhalter | `stl/taster.stl` | 1 |
+
+Die einzelnen STL‑Dateien liegen ebenfalls schon in Drucklage. Alle Maße stehen als Parameter oben in `cad/greifer.scad` (kostenloses Programm OpenSCAD). Nach einer Änderung erzeugt `cad/export.sh` die STL‑Dateien und Bilder neu, danach `python3 cad/platten.py` die Druckdateien.
 
 ## 4. Einkaufsliste
 
@@ -90,7 +119,7 @@ Preise sind Richtwerte aus dem Gedächtnis, bitte beim Bestellen prüfen (z. B. 
 | 10 | Schrauben: 4× M3×25, 4× M3×8, 4× M3‑Mutter, 2× M2×8 (am günstigsten als Sortiment M2/M3) | | 8 |
 | 11 | Kabelbinder 2,5 mm | 10 | 2 |
 | 12 | Schrumpfschlauch Ø 6–8 mm (Fingerspitzen), Moosgummi 2 mm, doppelseitiges Klebeband | | 3 |
-| 13 | PETG‑Filament, ca. 150 g | | 4 |
+| 13 | PETG‑Filament, ca. 170 g (eine 1‑kg‑Rolle reicht) | | 4 |
 | | **Summe** | | **ca. 50** |
 
 Dazu: Micro‑USB‑Kabel (Programmieren), USB‑C‑Kabel (Laden), Lötkolben, kleiner Kreuzschlitz und Inbus.
