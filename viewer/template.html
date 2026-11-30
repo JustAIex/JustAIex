@@ -147,7 +147,7 @@ h3{margin:4px 0 8px;font-family:var(--display);font-weight:600;font-size:23px;li
   <aside class="panel">
     <div class="head">
       <h1>Ballgreifer für die Schlägerspitze</h1>
-      <p class="sub">Entwurf v0.1 · alle Maße in mm · Schlägermaße noch geschätzt</p>
+      <p class="sub">Entwurf v0.2 · Druck in PLA · alle Maße in mm</p>
     </div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="tab-teile" aria-selected="true" data-tab="teile">Teile</button>
@@ -189,8 +189,8 @@ const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').m
 // Masse aus cad/greifer.scad
 const K={pivotR:26,pivotZ:-11,arm:16,swing:20,spH:9.3,lugHole:4,linkL:22,ys:-5,hornR:5.5,lugX:2,R:105,zsf:-69};
 K.zs=K.pivotZ-K.spH/2-K.lugHole-K.linkL;
-K.zcf=K.zsf-5-K.R;                       // Kruemmungsmittelpunkt der Rahmenspitze
-const HOOP={a:133,b:168.5,d:12}; HOOP.zc=K.zsf-5-HOOP.b;
+const FRAMETOP=/*FRAMETOP*/-80.74;      // Rahmen-Aussenseite an der Spitze, aus greifer.scad
+const HOOP={a:133,b:168.5,d:12}; HOOP.zc=FRAMETOP-HOOP.b;
 
 const D=/*MESHDATA*/{};
 function geo(name){
@@ -233,7 +233,7 @@ const HZ=130; // Explosionsweg des Gehaeuses
 let p,g,m,o;
 
 p=part({id:'sattel',pos:1,name:'Sattel',kind:'druck',qty:1,color:0x2E8C83,
-  wo:'Außen auf der Rahmenspitze, über dem Kopfschutzband.',wie:'Die 6 mittleren Längssaiten laufen durch Sattel und Rahmen. Drei Saitenschlaufen spannen ihn fest.'});
+  wo:'Außen auf der Rahmenspitze, über dem Kopfschutzband. Der schräge Kanal zentriert Rahmen von 18 bis 31 mm Höhe.',wie:'Drei Kabelbinder (20) in den Nuten ziehen ihn auf den Rahmen.'});
 o=item(p,edged(p,geo('sattel'),mat(p,p.color)),[0,0,0]); anchor(p,o,-30,-21,-82);
 
 p=part({id:'gehaeuse',pos:2,name:'Gehäuse mit Greiferbasis',kind:'druck',qty:1,color:0x8794A6,
@@ -315,8 +315,8 @@ for(let k=0;k<4;k++){ const az=new THREE.Group(); az.rotation.z=k*Math.PI/2;
   const c=Math.cos(k*Math.PI/2+Math.PI/2), s=Math.sin(k*Math.PI/2+Math.PI/2);
   item(p,az,[0,0,HZ],[34*c,34*s,0]); if(k===3) anchor(p,hd,0,3,0); }
 
-p=part({id:'sschraube',pos:18,name:'Sattelschraube M3×8 mit Mutter',kind:'kauf',qty:4,color:0xC3C8CF,
-  wo:'Seitlich durch die Schürzen des Gehäuses in den Sattel.',wie:'Die Muttern stecken in den Taschen des Sattels.'});
+p=part({id:'sschraube',pos:18,name:'Sattelschraube M3×8',kind:'kauf',qty:4,color:0xC3C8CF,
+  wo:'Seitlich durch die Schürzen des Gehäuses in den Sattel.',wie:'Dreht sich direkt ins PLA, keine Mutter nötig.'});
 m=mat(p,p.color,{metalness:.6,roughness:.35});
 [[-20,-1],[20,-1],[-20,1],[20,1]].forEach((q,i)=>{ const sg=new THREE.Group();
   const sh=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,8,14),m); sh.position.set(q[0],q[1]*19.1,-75);
@@ -330,12 +330,16 @@ p=part({id:'kabel',pos:19,name:'Tasterkabel, 2-adrig',kind:'kauf',qty:1,color:0x
   pts.push(V(-34,-13.6,-455),V(-14,-13.6,-535),V(-3,-15,-543),V(0,-15.5,-546));
   o=item(p,new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),160,1.4,8,false),mat(p,p.color)),[0,0,0]); anchor(p,o,-127,-14,HOOP.zc); })();
 
+p=part({id:'binder',pos:20,name:'Kabelbinder 200 × 3,6',kind:'kauf',qty:3,color:0xEDE8DA,
+  wo:'In den drei Nuten des Sattels, um Sattel und Rahmen herum.',wie:'Unter dem Rahmen zwischen den Saiten durchführen und festziehen. Verschluss unten am Rahmen, nicht unter dem Gehäuse.'});
+o=item(p,edged(p,geo('binder'),mat(p,p.color)),[0,0,0]); anchor(p,o,28,20,-88);
+
 // Umgebung: Schlaeger, Saiten, Ball, Boden (ohne Positionsnummer)
 p=part({id:'schlaeger',name:'Schläger',color:0x5E6672});
 (function(){ m=mat(p,p.color,{flatShading:false,roughness:.6}); const sg=new THREE.Group();
   const sh=new THREE.Shape(); sh.absellipse(0,HOOP.zc,HOOP.a,HOOP.b,0,Math.PI*2,false,0);
   const ho=new THREE.Path(); ho.absellipse(0,HOOP.zc,HOOP.a-HOOP.d,HOOP.b-HOOP.d,0,Math.PI*2,true,0); sh.holes.push(ho);
-  const hoop=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:24.5,bevelEnabled:false,curveSegments:72}),m); hoop.rotation.x=Math.PI/2; hoop.position.y=12.25; sg.add(hoop);
+  const hoop=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:26.6,bevelEnabled:false,curveSegments:72}),m); hoop.rotation.x=Math.PI/2; hoop.position.y=13.3; sg.add(hoop);
   [-1,1].forEach(s=>{ const a=V(s*52,0,-391), b=V(s*11,0,-547), d=b.clone().sub(a);
     const bm=new THREE.Mesh(new THREE.BoxGeometry(12,22,d.length()),m); bm.position.copy(a.clone().add(b).multiplyScalar(.5)); bm.rotation.y=Math.atan2(d.x,d.z); sg.add(bm); });
   sg.add(box(p,m,-15,15,-11,11,-566,-543));
@@ -349,11 +353,6 @@ p=part({id:'saiten',name:'Saiten',color:0xD9C24A});
   for(let j=0;j<19;j++){ const z=HOOP.zc-118+j*13, w=ai*Math.sqrt(1-Math.pow((z-HOOP.zc)/bi,2)); v.push(-w,0,z, w,0,z); }
   const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
   const lm=new THREE.LineBasicMaterial({color:lin(p.color),transparent:true}); p.lines.push(lm); sg.add(new THREE.LineSegments(lg,lm));
-  // die 6 mittleren Laengssaiten laufen durch Rahmen und Sattel; 3 Schlaufen liegen in der Nut
-  m=mat(p,p.color,{flatShading:false}); const rr=K.R+3, top=x=>K.zcf+Math.sqrt(rr*rr-x*x);
-  [-26.25,-15.75,-5.25,5.25,15.75,26.25].forEach(x=>{ const c=new THREE.LineCurve3(V(x,0,-108),V(x,0,top(x))); sg.add(new THREE.Mesh(new THREE.TubeGeometry(c,1,.75,8,false),m)); });
-  [[-26.25,-15.75],[-5.25,5.25],[15.75,26.25]].forEach(q=>{ const pts=[]; for(let i=0;i<=8;i++){ const x=q[0]+(q[1]-q[0])*i/8; pts.push(V(x,0,top(x))); }
-    sg.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),12,.75,8,false),m)); });
   item(p,sg,[0,0,0]); })();
 
 p=part({id:'ball',name:'Tennisball',color:0xC9DA2A});
@@ -534,12 +533,12 @@ const STEPS=[
  {t:'Elektronik einlegen',show:['gehaeuse','servo','horn','koppel','spule','kralle','bolzen','anschlag','deck','pico','lader','stepup','lipo','schalter'],focus:['deck','schalter'],dir:V(-.7,.55,-.45),xray:true,off:same(['deck','pico','lader','stepup','lipo'],[0,0,-40]),loc:{schalter:.8},frame:['gehaeuse','deck','schalter'],
   need:'bestückter Träger, Schiebeschalter (15), Schaumstoff',
   text:'<p>Servostecker anschließen. Träger auf die vier Auflagen legen, Akku nach unten.</p><p>Schalter in die Wandöffnung kleben. Das Tasterkabel läuft durch die Kerbe daneben nach außen.</p>'},
- {t:'Sattel mit einspannen',show:['schlaeger','saiten','sattel'],focus:['sattel','saiten'],dir:V(.5,.25,-.82),frame:['sattel'],pad:2.6,
-  need:'Sattel (1), 4 Muttern M3, Moosgummi, Saite',
-  text:'<p>Muttern in die vier Taschen des Sattels stecken. Sattel mit etwas Moosgummi auf die Rahmenspitze setzen.</p><p>Beim Bespannen die 6 mittleren Längssaiten durch Sattel und Rahmen führen. Die drei Schlaufen liegen in der Nut und ziehen den Sattel fest. 10 bis 15 kg Zug reichen.</p>'},
+ {t:'Sattel mit Kabelbindern befestigen',show:['schlaeger','saiten','sattel','binder'],focus:['sattel','binder'],dir:V(.5,.25,-.82),frame:['sattel'],pad:2.6,
+  need:'Sattel (1), 3 Kabelbinder 200 × 3,6 mm (20), Moosgummi',
+  text:'<p>Einen Streifen Moosgummi in den Kanal kleben. Sattel auf die Rahmenspitze setzen. Der Kanal ist oben schmal und unten breit, dadurch zentriert sich der Rahmen von selbst.</p><p>Drei Kabelbinder durch die Nuten legen: oben quer, an den Seiten hinunter und unter dem Rahmen zwischen den Saiten hindurch. Fest anziehen. Den Verschluss unten an den Rahmen drehen, nicht in die Seitennut.</p>'},
  {t:'Gehäuse aufstecken',show:ALL.filter(i=>['halter','taster','kabel','ball','boden'].indexOf(i)<0),focus:['gehaeuse','sschraube'],dir:V(.62,.22,-.78),frame:GRIP,off:same(INHALT,[0,0,42]),loc:{sschraube:.8},
   need:'4 Sattelschrauben M3×8 (18)',
-  text:'<p>Gehäuse von unten über den Sattel schieben, bis die Stirnwände anliegen.</p><p>Vier Schrauben seitlich durch die Schürzen in die Muttern drehen. So lässt sich der Greifer später abnehmen, ohne die Bespannung zu öffnen.</p>'},
+  text:'<p>Gehäuse von unten über den Sattel schieben, bis die Stirnwände anliegen.</p><p>Vier Schrauben seitlich durch die Schürzen in den Sattel drehen, sie schneiden sich ihr Gewinde selbst. So lässt sich der Greifer abnehmen, ohne die Kabelbinder zu lösen.</p>'},
  {t:'Taster an den Griff',show:ALL.filter(i=>['ball','boden'].indexOf(i)<0),focus:['halter','taster','kabel'],dir:V(.5,.02,-.86),frame:['schlaeger','kralle'],loc:{taster:.6},
   need:'Tasterhalter (8), Taster (16), Kabel (19), Kabelbinder',
   text:'<p>Halter mit zwei Kabelbindern am Schaft über dem Griff befestigen, Taster einstecken.</p><p>Das Kabel läuft an der Rahmenseite entlang zum Gehäuse. Alle 10 bis 15 cm ein Kabelbinder.</p>'},
@@ -568,7 +567,7 @@ $$('.tab').forEach(t=>t.addEventListener('click',()=>{ S.tab=t.dataset.tab; appl
 function buildPanels(){
   const el=$('#pane-teile'); let h='';
   const defs=(typeof order!=='undefined'?order:[]).filter(p=>p.pos);
-  [['druck','Druckteile (PETG)'],['kauf','Kaufteile']].forEach(k=>{ h+='<h2>'+k[1]+'</h2><ul class="list">';
+  [['druck','Druckteile (PLA)'],['kauf','Kaufteile']].forEach(k=>{ h+='<h2>'+k[1]+'</h2><ul class="list">';
     defs.filter(p=>p.kind===k[0]).forEach(p=>{ h+='<li data-id="'+p.id+'"><button class="row"><span class="n">'+p.pos+'</span><span class="sw" style="background:#'+('00000'+p.color.toString(16)).slice(-6)+'"></span><span class="nm">'+p.name+'</span><span class="q">'+p.qty+'×</span></button>'+
       '<div class="det"><dl><dt>Sitzt</dt><dd>'+p.wo+'</dd><dt>Hält durch</dt><dd>'+p.wie+'</dd></dl></div></li>'; });
     h+='</ul>'; });

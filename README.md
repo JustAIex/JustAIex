@@ -4,7 +4,7 @@ Kunstprojekt: ein 4‑Finger‑Greifer, der an der Schlägerspitze mit eingespan
 
 - **[BAUPLAN.md](BAUPLAN.md)** – Funktionsprinzip, Druckteile, Einkaufsliste, Verdrahtung, Zusammenbau
 - `cad/greifer.scad` – parametrisches 3D‑Modell (OpenSCAD)
-- `druck/` – **druckfertige 3MF‑Dateien** für den Slicer (Druckplatte + Sattel)
+- `druck/` – **druckfertige 3MF‑Datei** für den Slicer, alle Teile in PLA auf einer Platte
 - `stl/` – Einzelteile als STL, in Drucklage
 - `firmware/main.py` – Steuerprogramm für den Raspberry Pi Pico (MicroPython)
 - `bilder/` – Vorschaubilder

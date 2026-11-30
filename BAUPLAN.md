@@ -1,11 +1,10 @@
-# Bauplan: Ballgreifer für die Tennisschläger-Spitze (Entwurf v0.1)
+# Bauplan: Ballgreifer für die Tennisschläger-Spitze (Entwurf v0.2)
 
-Ein 4‑Finger‑Greifer („Kralle“), der an der Schlägerspitze mit eingespannt wird.
+Ein 4‑Finger‑Greifer („Kralle“), der mit Kabelbindern an der Schlägerspitze sitzt.
 Schläger auf den Ball drücken, Taster drücken: Greifer schließt. Nochmal drücken: Greifer öffnet.
 
-> **Stand:** erster Entwurf. Die Schlägermaße sind Näherungswerte für einen Wilson Clash 100.
-> Den **Sattel erst drucken, wenn die echten Maße eingetragen sind** (siehe Abschnitt 7).
-> Das Modell ist am Rechner auf Kollisionen geprüft, aber noch nicht gebaut und getestet.
+> **Stand:** Entwurf v0.2, alle Teile in **PLA**. Der Sattel passt ohne Messen auf übliche Schläger und wird mit Kabelbindern befestigt.
+> Das Modell ist am Rechner auf Kollisionen geprüft und probeweise gesliced, aber noch nicht gebaut und getestet.
 
 | Geschlossen | Offen | Schnitt |
 |---|---|---|
@@ -16,7 +15,7 @@ Schläger auf den Ball drücken, Taster drücken: Greifer schließt. Nochmal dr�
 ```
    Rahmen (Schlägerspitze)
   ══════════════════════════
-  │  Sattel  │  ← wird mit den Saiten festgespannt
+  │  Sattel  │  ← mit 3 Kabelbindern am Rahmen
   ├──────────┤
   │ Elektronik│  ← Pico, Lademodul, Step-Up, darunter der Akku
   │  Servo ◯─┐│  ← Servohorn
@@ -42,49 +41,54 @@ Schläger auf den Ball drücken, Taster drücken: Greifer schließt. Nochmal dr�
 | Gehäuse | 72 × 46 mm (unten 64 mm breit), 81 mm hoch |
 | Überstand über die Schlägerspitze | ca. 130 mm bis zu den Fingerspitzen |
 | Fingerschwenk | 20°, Servoweg dafür ca. 60° |
-| Zusatzgewicht an der Spitze | ca. 180 g (Schätzung) |
+| Zusatzgewicht an der Spitze | ca. 210 g (Schätzung: 160 g Druckteile, 50 g Elektronik und Schrauben) |
 
 ## 2. Befestigung am Schläger
 
-Der **Sattel** sitzt außen auf der Rahmenspitze, über dem Kopfschutzband. Er hat 6 Löcher, die zu den 6 mittleren Saitenlöchern passen. Beim Bespannen führst du die Längssaiten durch Sattel **und** Rahmen. Die Saitenschlaufen liegen außen in einer Nut des Sattels und ziehen ihn fest auf den Rahmen. Bei 6 Löchern sind das 3 Schlaufen.
+Der **Sattel** sitzt außen auf der Rahmenspitze, über dem Kopfschutzband. Drei **Kabelbinder** ziehen ihn auf den Rahmen. Die Saiten bleiben, wie sie sind, du musst nichts neu bespannen und nichts messen.
+
+![Sattel mit Kabelbindern](bilder/08_sattel_kabelbinder.png)
+
+- **Passt universell:** Der Kanal im Sattel ist oben 18 mm und unten 31 mm breit, mit schrägen Wänden dazwischen. Jeder Rahmen in diesem Bereich (gemessen quer zur Saitenebene, mit Kopfschutzband) rutscht von selbst in die Mitte. Die Krümmung des Kanals ist etwas stärker als bei üblichen Schlägerspitzen, dadurch liegt der Sattel an beiden Enden auf und wackelt nicht.
+- **Kabelbinder:** 200 × 3,6 mm. Jeder läuft oben quer über den Sattel, an beiden Seiten in einer Nut hinunter und unter dem Rahmen zwischen zwei Längssaiten hindurch. Fest anziehen und den Verschluss unten an den Rahmen drehen. In den Seitennuten darf er nicht sitzen, dort schiebt sich später das Gehäuse drüber.
+- Einen Streifen **Moosgummi** (2 mm) in den Kanal kleben. Er gleicht Formabweichungen aus und verhindert Kratzer am Rahmen.
+- Das Gehäuse wird danach über den Sattel geschoben und mit 4 Schrauben M3×8 seitlich verschraubt. Sie drehen sich direkt ins PLA, Muttern brauchst du nicht. So lässt sich der Greifer abnehmen, ohne die Kabelbinder zu lösen.
 
 ![Sattel](bilder/06_sattel.png)
 
-- Das Gehäuse wird danach von außen über den Sattel gestülpt und mit 4 Schrauben M3×8 seitlich verschraubt. Es lässt sich also jederzeit abnehmen, ohne die Bespannung zu öffnen.
-- **Bespannungshärte:** niedrig wählen, 10–15 kg reichen. Lochkanten am Sattel vorher entgraten, damit die Saite nicht scheuert.
-- Zwischen Sattel und Rahmen 1–2 mm Moosgummi legen, das gleicht Formabweichungen aus.
-
 ## 3. Druckteile
 
-### Druckdateien
+### Druckdatei
 
-| Datei | Inhalt | Wann drucken |
-|---|---|---|
-| `druck/ballgreifer_druckplatte.3mf` | alle Teile außer dem Sattel: Gehäuse, 4 Krallen, Schieber, Koppelstange, Anschlagring, Elektronikträger, Tasterhalter | sofort, hängt nicht vom Schläger ab |
-| `druck/sattel_erst_nach_dem_messen.3mf` | Sattel | erst, wenn die Schlägermaße (Abschnitt 7) eingetragen sind |
+**`druck/ballgreifer_druckplatte.3mf`** enthält alle 11 Teile: Gehäuse, Sattel, 4 Krallen, Schieber, Koppelstange, Anschlagring, Elektronikträger und Tasterhalter.
 
 Die Datei einfach im Slicer öffnen (Bambu Studio, PrusaSlicer, OrcaSlicer oder Cura). Die Teile liegen schon richtig gedreht auf der Platte, jedes ist ein eigenes Objekt mit Namen.
 
 ![Druckplatte](bilder/07_druckplatte.png)
 
-- **Platzbedarf:** 153 × 183 mm, das höchste Teil (Gehäuse) ist 81 mm hoch. Passt auf Druckbetten ab etwa 20 × 20 cm. Bei einem kleineren Bett (z. B. Bambu A1 mini, 18 × 18 cm) im Slicer „Anordnen“ drücken und die Krallen auf eine zweite Platte schieben.
-- **Stützen:** keine. Die größten Brücken sind knapp 9 mm breit (Dächer der Krallen‑Schlitze). Die Unterseite des Tasterhalters darf leicht durchhängen, sie liegt am Griff an.
-- **Probe-Slice** (PrusaSlicer, Einstellungen wie unten, langsame Standard-Geschwindigkeiten): Druckplatte 135 g und etwa 12 h, Sattel 33 g und etwa 3,5 h. Auf schnellen Druckern geht es deutlich schneller.
+- **Platzbedarf:** 192 × 183 mm, das höchste Teil (Gehäuse) ist 81 mm hoch. Passt auf Druckbetten ab etwa 20 × 20 cm. Bei einem kleineren Bett (z. B. Bambu A1 mini, 18 × 18 cm) im Slicer „Anordnen“ drücken und die übrigen Teile auf eine zweite Platte schieben.
+- **Stützen:** keine. Die größten Brücken sind knapp 9 mm breit.
+- **Probe-Slice** (PrusaSlicer, Einstellungen wie unten, langsame Standard-Geschwindigkeiten): 164 g PLA, etwa 15 h. Auf schnellen Druckern geht es deutlich schneller.
+- PrusaSlicer warnt beim **Schieber** vor „Floating bridge anchors“. Gemeint sind die Dächer über den vier Schlitzen, 8,7 mm breite Brücken, die an beiden Seiten aufliegen. Das druckt PLA sauber. Falls ein Dach doch etwas durchhängt und eine Krallennase klemmt: den Schlitz mit einer Nadelfeile nacharbeiten.
 
 ### Einstellungen
 
-Das PETG‑Standardprofil deines Slicers, dazu:
+Das PLA‑Standardprofil deines Slicers, dazu:
 
 | Einstellung | Wert |
 |---|---|
-| Material | PETG |
+| Material | PLA |
 | Düse / Schichthöhe | 0,4 mm / 0,2 mm |
 | Wände (Perimeter) | 4 |
 | Boden‑ und Deckschichten | je 5 |
 | Füllung | 40 %, Gyroid |
 | Stützen | aus |
 
-PETG ist zäh, bricht nicht spröde und verträgt den Saitenzug besser als PLA. Wenn du TPU hast, kannst du den Anschlagring daraus drucken, dann rutscht der Ball weniger.
+PLA ist steif und druckt sehr maßhaltig. Zwei Dinge musst du beachten:
+- **Wärme:** PLA wird ab etwa 55 °C weich. Den Schläger also nicht im heißen Auto oder in der prallen Sonne liegen lassen.
+- **Schrauben:** Die Löcher für M3 sind 2,8 mm groß, die Schrauben schneiden sich ihr Gewinde selbst. Langsam eindrehen und nicht überdrehen, sonst reißt das PLA aus.
+
+Wenn du TPU hast, kannst du den Anschlagring daraus drucken, dann rutscht der Ball weniger.
 
 ### Einzelteile
 
@@ -99,7 +103,7 @@ PETG ist zäh, bricht nicht spröde und verträgt den Saitenzug besser als PLA. 
 | Elektronikträger | `stl/deck.stl` | 1 |
 | Tasterhalter | `stl/taster.stl` | 1 |
 
-Die einzelnen STL‑Dateien liegen ebenfalls schon in Drucklage. Alle Maße stehen als Parameter oben in `cad/greifer.scad` (kostenloses Programm OpenSCAD). Nach einer Änderung erzeugt `cad/export.sh` die STL‑Dateien und Bilder neu, danach `python3 cad/platten.py` die Druckdateien.
+Die einzelnen STL‑Dateien liegen ebenfalls schon in Drucklage. Alle Maße stehen als Parameter oben in `cad/greifer.scad` (kostenloses Programm OpenSCAD). Nach einer Änderung erzeugt `cad/export.sh` die STL‑Dateien und Bilder neu, danach `python3 cad/platten.py` die Druckdatei.
 
 ## 4. Einkaufsliste
 
@@ -116,11 +120,11 @@ Preise sind Richtwerte aus dem Gedächtnis, bitte beim Bestellen prüfen (z. B. 
 | 7 | Drucktaster 12 × 12 mm mit Kappe | 1 | 1 |
 | 8 | Elko 470 µF, mind. 10 V | 1 | 0,50 |
 | 9 | Litze 2‑adrig, ca. 1 m (Tasterkabel) + dünne Schaltlitze | | 3 |
-| 10 | Schrauben: 4× M3×25, 4× M3×8, 4× M3‑Mutter, 2× M2×8 (am günstigsten als Sortiment M2/M3) | | 8 |
-| 11 | Kabelbinder 2,5 mm | 10 | 2 |
+| 10 | Schrauben: 4× M3×25, 4× M3×8, 2× M2×8 (am günstigsten als Sortiment M2/M3) | | 8 |
+| 11 | Kabelbinder 200 × 3,6 mm (Sattel) und 100 × 2,5 mm (Servo, Taster, Kabel) | je 10 | 3 |
 | 12 | Schrumpfschlauch Ø 6–8 mm (Fingerspitzen), Moosgummi 2 mm, doppelseitiges Klebeband | | 3 |
-| 13 | PETG‑Filament, ca. 170 g (eine 1‑kg‑Rolle reicht) | | 4 |
-| | **Summe** | | **ca. 50** |
+| 13 | PLA‑Filament, ca. 165 g (eine 1‑kg‑Rolle reicht) | | 4 |
+| | **Summe** | | **ca. 51** |
 
 Dazu: Micro‑USB‑Kabel (Programmieren), USB‑C‑Kabel (Laden), Lötkolben, kleiner Kreuzschlitz und Inbus.
 
@@ -160,24 +164,24 @@ Pico GP14 (Pin 19) ─► Taster ─► Pico GND (Pin 18)
 6. **Finger einsetzen:** jeden Finger von außen in seinen Schlitz schieben, bis die Nase im Schieber sitzt. M3×25 durch den seitlichen Kanal eindrehen. Nur anlegen, nicht festziehen, der Finger muss frei schwingen.
 7. Anschlagring unten aufkleben. Schrumpfschlauch auf die Fingerspitzen.
 8. Elektronikträger auf die vier Auflagen legen, Schalter in die Wandöffnung kleben, Tasterkabel durch die Kerbe führen, ein Stück Schaumstoff obenauf.
-9. **Schläger bespannen** mit Sattel (Abschnitt 2), M3‑Muttern in die Taschen des Sattels stecken.
-10. Gehäuse aufstecken, 4× M3×8 seitlich eindrehen. Tasterhalter am Griff mit Kabelbindern befestigen, Kabel am Rahmen entlang mit Kabelbindern.
+9. **Sattel befestigen:** Moosgummi in den Kanal kleben, Sattel auf die Rahmenspitze setzen und mit 3 Kabelbindern festziehen (Abschnitt 2).
+10. Gehäuse über den Sattel schieben, 4× M3×8 seitlich in den Sattel drehen. Tasterhalter am Griff mit Kabelbindern befestigen, Kabel am Rahmen entlang mit Kabelbindern.
 11. **Einstellen:** in `main.py` `WINKEL_AUF` und `WINKEL_ZU` in 5°‑Schritten anpassen, bis der Greifer den Ball sicher hält. Wenn der Servo im geschlossenen Zustand brummt, `WINKEL_ZU` ein paar Grad zurücknehmen. Läuft er falsch herum, die beiden Werte tauschen.
 
-## 7. Was ich noch von dir brauche
+## 7. Passt mein Schläger?
 
-Diese Werte sind im Modell geschätzt und müssen am echten Schläger gemessen werden:
+Der Sattel braucht keine genauen Maße mehr. Prüfe nur kurz:
 
-| Maß | Parameter | Annahme |
-|---|---|---|
-| Rahmenhöhe an der Spitze, quer zur Saitenebene, **mit** Kopfschutzband | `frame_beam` + `bumper_extra` | 24,5 + 2,5 = 27 mm |
-| Abstand der 6 mittleren Saitenlöcher an der Spitze (Mitte zu Mitte) | `string_pitch` | 10,5 mm |
-| Krümmung der Spitze | `tip_R` | Radius 105 mm |
+| Was | Passt bei |
+|---|---|
+| Rahmenhöhe an der Spitze, quer zur Saitenebene, **mit** Kopfschutzband | 18 bis 31 mm (übliche Schläger: 22 bis 28 mm) |
+| Lücke zwischen den Längssaiten an der Spitze | Kabelbinder 3,6 mm muss durchpassen, bei normaler Bespannung ist das so |
 
-Für die Krümmung am einfachsten: Schläger flach auf ein Blatt Papier legen, die Außenkontur der Spitze nachzeichnen und ein Foto mit Lineal schicken.
+Im Modell ist zur Darstellung ein Wilson Clash 100 eingesetzt (24,5 mm Rahmen + 2,5 mm Kopfschutzband).
 
 ## 8. Offene Punkte dieses Entwurfs
 
 - **Optik:** Die Finger sind schon krallenförmig, das Gehäuse ist noch ein schlichter Kasten. Die Kralle/Blüte‑Form kommt im nächsten Schritt, wenn die Mechanik feststeht.
 - **Passungen** (0,2–0,3 mm Spiel) hängen vom Drucker ab und müssen evtl. nachgestellt werden.
+- **Kabelbinder** können sich in den ersten Tagen etwas setzen. Nach dem ersten Benutzen nachziehen.
 - Die Fächer für die Platinen sind bewusst allgemein gehalten, weil die Modulgrößen je nach Händler abweichen.

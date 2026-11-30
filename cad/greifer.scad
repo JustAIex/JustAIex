@@ -15,14 +15,11 @@ open_deg  = 0;      // 0 = geschlossen, 20 = offen
 show_ball = true;
 section   = false;  // Schnittansicht (nur assembly)
 
-/* [Schlaeger - HIER NACHMESSEN] */
+/* [Schlaeger - nur fuer die Darstellung, der Sattel passt universell] */
 frame_beam    = 24.5;  // Rahmenhoehe senkrecht zur Saitenebene (Wilson Clash 100: 24,5)
 bumper_extra  = 2.5;   // Zugabe fuer Kopfschutzband (gesamt, beide Seiten)
-frame_depth   = 12;    // Rahmenbreite in der Saitenebene (nur fuer die Darstellung)
+frame_depth   = 12;    // Rahmenbreite in der Saitenebene
 tip_R         = 105;   // Aussenradius des Rahmens an der Spitze (Schaetzwert)
-string_pitch  = 10.5;  // Abstand der mittleren Laengssaiten (Schaetzwert)
-n_holes       = 6;     // Anzahl Saitenloecher im Sattel (6 Loecher = 3 Schlaufen)
-string_hole_d = 3.4;
 
 /* [Ball] */
 ball_r = 33.5;         // Tennisball 65,4 - 68,6 mm Durchmesser
@@ -86,18 +83,29 @@ z_scr    = -75;        // Schrauben Schuerze -> Sattel
 scr_x    = 20;
 sad_len  = box_w;
 sad_w    = in_d - 0.3;
-sad_t0   = 5;          // Dicke ueber dem Rahmen in der Mitte
-str_t    = 3;          // Material unter der Saite
-groove_w = 3;
-seat_w   = frame_beam + bumper_extra;
-sad_drop = tip_R - sqrt(tip_R*tip_R - sad_len*sad_len/4);
-sad_h    = sad_t0 + sad_drop + 10;
+sad_R    = 95;         // Kanalradius: etwas kruemmer als uebliche Schlaegerspitzen (100-130) -> liegt an beiden Enden auf
+ch_top_w = 18;         // Kanalbreite oben  = schmalster Rahmen
+ch_bot_w = 31;         // Kanalbreite unten = breitester Rahmen mit Kopfschutzband
+ch_taper = 8;          // Hoehe der schraegen Kanalwaende, sie zentrieren den Rahmen
+sad_t0   = 5;          // Materialstaerke ueber dem Kanal in der Mitte
+sad_h    = 24;         // Gesamthoehe des Sattels
+tie_x    = [-28, 0, 28]; // Kabelbinder-Positionen
+tie_w    = 5.2;        // Nutbreite (Kabelbinder bis 4,8 mm breit)
+tie_d    = 1.8;        // Nuttiefe an den Seiten (Binder laufen unter den Gehaeuse-Schuerzen)
+tie_top  = 1.4;        // Nuttiefe oben
+tie_t    = 1.3;        // Kabelbinder-Dicke (nur Darstellung)
+core_d   = 2.8;        // Kernloch fuer M3-Schrauben direkt ins PLA
+// Lage des Rahmens im Kanal: dort, wo die Kanalbreite der Rahmenhoehe entspricht, Auflage an den Sattelenden
+zc_s     = z_sf - sad_t0 - sad_R;
+seat_d   = max(0, (frame_beam + bumper_extra - ch_top_w)/2) * ch_taper / ((ch_bot_w - ch_top_w)/2);
+zcf      = zc_s + sqrt(pow(sad_R - seat_d, 2) - pow(sad_len/2, 2)) - sqrt(pow(tip_R, 2) - pow(sad_len/2, 2));
+frame_top_z = zcf + tip_R;
 
 $fn = 48;
 eps = 0.05;
 
 // ---------------------------------------------------------------- Helfer
-module zbox(x0,x1,y0,y1,z0,z1) translate([x0,y0,z0]) cube([x1-x0,y1-y0,z1-z0]);
+module zbox(x0,x1,y0,y1,z0,z1) translate([min(x0,x1),min(y0,y1),min(z0,z1)]) cube([abs(x1-x0),abs(y1-y0),abs(z1-z0)]);
 module rrect(w,d,r) hull() for(sx=[-1,1], sy=[-1,1]) translate([sx*(w/2-r), sy*(d/2-r)]) circle(r=r);
 module chain(p) for(i=[0:len(p)-2]) hull(){
     translate([p[i][0],p[i][1]]) circle(r=p[i][2]);
@@ -195,7 +203,7 @@ module gehaeuse_internals() {
 }
 
 module pin_cut() translate([pivot_R,0,pivot_z]) rotate([-90,0,0]) {
-    translate([0,0,-slot_w/2-12]) cylinder(d=2.7, h=12+eps, $fn=20);   // Gewinde in Kunststoff
+    translate([0,0,-slot_w/2-12]) cylinder(d=core_d, h=12+eps, $fn=20); // Gewinde in Kunststoff
     translate([0,0,-slot_w/2]) cylinder(d=3.3, h=slot_w/2+10, $fn=20); // Durchgang
     translate([0,0,10]) cylinder(d=6.4, h=40, $fn=28);                 // Kanal fuer Schraubenkopf
 }
@@ -226,26 +234,33 @@ module gehaeuse() difference(){
 }
 
 // ---------------------------------------------------------------- Sattel
-function hole_x(i) = (i-(n_holes-1)/2)*string_pitch;
-module sattel() {
-    zcf = z_sf - sad_t0 - tip_R;           // Kruemmungsmittelpunkt des Rahmens
-    difference(){
-        zbox(-sad_len/2, sad_len/2, -sad_w/2, sad_w/2, z_sf-sad_h, z_sf);
-        // Rahmenkanal
-        translate([0,0,zcf]) rotate([90,0,0]) cylinder(r=tip_R, h=seat_w, center=true, $fn=240);
-        // Saitennut auf der Aussenseite (Saitenschlaufen liegen versenkt)
-        difference(){
-            zbox(-sad_len, sad_len, -groove_w/2, groove_w/2, z_sf-sad_h-1, z_sf+1);
-            translate([0,0,zcf]) rotate([90,0,0]) cylinder(r=tip_R+str_t, h=groove_w+2, center=true, $fn=240);
-        }
-        // Saitenloecher (parallel zur Schlaegerachse)
-        for(i=[0:n_holes-1]) translate([hole_x(i),0,z_sf-sad_h-1]) cylinder(d=string_hole_d, h=sad_h+2, $fn=24);
-        // Schrauben + Mutterntaschen (M3)
-        for(sx=[-1,1], sy=[-1,1]) {
-            translate([sx*scr_x, sy*(sad_w/2-3), z_scr]) rotate([90,0,0]) cylinder(d=3.4, h=6.2, center=true, $fn=20);
-            zbox(sx*scr_x-2.9, sx*scr_x+2.9, sy*(sad_w/2-3.5)-1.4, sy*(sad_w/2-3.5)+1.4, z_sf-sad_h-1, z_scr+3.3);
-        }
+// Kanalquerschnitt (r = Abstand vom Kruemmungsmittelpunkt, h = quer zur Saitenebene)
+module kanal_2d() polygon([[sad_R, -ch_top_w/2], [sad_R-ch_taper, -ch_bot_w/2], [sad_R-60, -ch_bot_w/2],
+                           [sad_R-60, ch_bot_w/2], [sad_R-ch_taper, ch_bot_w/2], [sad_R, ch_top_w/2]]);
+module sattel() difference(){
+    zbox(-sad_len/2, sad_len/2, -sad_w/2, sad_w/2, z_sf-sad_h, z_sf);
+    // Rahmenkanal: oben 18 mm, unten 31 mm breit -> zentriert jeden Rahmen dazwischen
+    translate([0,0,zc_s]) rotate([90,0,0]) rotate([0,0,60]) rotate_extrude(angle=60, $fn=360) kanal_2d();
+    // Kabelbinder-Nuten: oben quer, an beiden Seiten hinunter
+    for(x=tie_x) {
+        zbox(x-tie_w/2, x+tie_w/2, -sad_w, sad_w, z_sf-tie_top, z_sf+1);
+        for(sy=[-1,1]) zbox(x-tie_w/2, x+tie_w/2, sy*(sad_w/2-tie_d), sy*(sad_w/2+1), z_sf-sad_h-1, z_sf+1);
     }
+    // Fasen unten aussen, damit die Kabelbinder nicht scheuern
+    for(sy=[-1,1]) translate([0, sy*sad_w/2, z_sf-sad_h]) rotate([45,0,0]) cube([sad_len+2, 2.4, 2.4], center=true);
+    // Kernloecher fuer die Sattelschrauben (M3 direkt ins PLA, keine Muttern)
+    for(sx=[-1,1], sy=[-1,1]) translate([sx*scr_x, sy*sad_w/2, z_scr]) rotate([90,0,0]) cylinder(d=core_d, h=14, center=true, $fn=20);
+}
+
+// ---------------------------------------------------------------- Kabelbinder (Darstellung)
+module binder() for(x=tie_x) {
+    yo = sad_w/2 - tie_d + 0.15 + tie_t/2;                      // Mitte des Binders in der Seitennut
+    zt = z_sf - tie_top + tie_t/2 + 0.05;                       // oben in der Quernut
+    zb = z_sf - sad_h - tie_t/2 - 0.4;                          // unter der Sattel-Unterkante
+    zi = zcf + sqrt(pow(tip_R - frame_depth, 2) - pow(abs(x)+2.5, 2)) - 0.4 - tie_t/2;   // unter der Rahmen-Innenseite
+    hw = (frame_beam + bumper_extra)/2;
+    pts = [[-yo, zt], [yo, zt], [yo, zb], [yo-1.5, min(zb, zi)], [hw, min(zb, zi)], [-hw, min(zb, zi)], [-yo+1.5, min(zb, zi)], [-yo, zb], [-yo, zt]];
+    for(i=[0:len(pts)-2]) hull() for(q=[pts[i], pts[i+1]]) translate([x, q[0], q[1]]) cube([4.6, tie_t, tie_t], center=true);
 }
 
 // ---------------------------------------------------------------- Elektroniktraeger
@@ -298,13 +313,11 @@ module elektronik_dummy() {
     color("Purple")      zbox(-32,-9,3.4,20.4, -61.2,-60);                        // Step-Up
 }
 module rahmen_dummy() {
-    zcf = z_sf - sad_t0 - tip_R;
-    color("DimGray") translate([0,0,zcf]) rotate([90,0,0]) linear_extrude(frame_beam, center=true)
+    color("DimGray") translate([0,0,zcf]) rotate([90,0,0]) linear_extrude(frame_beam+bumper_extra-0.4, center=true)
         intersection(){
-            difference(){ circle(r=tip_R-0.2,$fn=240); circle(r=tip_R-frame_depth,$fn=240); }
+            difference(){ circle(r=tip_R,$fn=360); circle(r=tip_R-frame_depth,$fn=360); }
             polygon([[0,0],[-tip_R*1.2,tip_R*0.75],[-tip_R*1.2,tip_R*1.3],[tip_R*1.2,tip_R*1.3],[tip_R*1.2,tip_R*0.75]]);
         }
-    color("Yellow") for(i=[0:n_holes-1]) translate([hole_x(i),0,zcf+tip_R*0.72]) cylinder(d=1.3,h=tip_R*0.28+str_t,$fn=12);
 }
 
 // Schnitt: jedes Teil einzeln schneiden, damit die Farben erhalten bleiben
@@ -319,6 +332,7 @@ module assembly(theta=0) {
     servo_dummy();
     sec() elektronik_dummy();
     sec() rahmen_dummy();
+    color("Ivory") sec() binder();
     if(show_ball) color("GreenYellow", section ? 0.35 : 0.9) sec() translate([0,0,zc]) sphere(r=ball_r, $fn=64);
 }
 
@@ -352,6 +366,9 @@ module check() {
     if(chk==7) intersection(){ union(){ servo_dummy(); elektronik_dummy(); } union(){ horn_link(t); spule_at(t); } }
     if(chk==8) intersection(){ gehaeuse(); elektronik_dummy(); }
     if(chk==9) intersection(){ sattel(); rahmen_dummy(); }
+    if(chk==10) intersection(){ gehaeuse(); binder(); }
+    if(chk==11) intersection(){ sattel(); binder(); }
+    if(chk==12) intersection(){ rahmen_dummy(); binder(); }
 }
 if(part=="check") check();
 
@@ -366,7 +383,7 @@ if(part=="spule")    translate([0,0,sp_h/2]) rotate([180,0,0]) spule();
 if(part=="anschlag") anschlag();
 if(part=="deck")     translate([0,0,-z_deck0+deck_t]) deck();
 if(part=="koppel")   koppel();
-if(part=="taster")   taster();
+if(part=="taster")   translate([0,0,9]) rotate([180,0,0]) taster();   // flache Oberseite aufs Druckbett
 
 // ---------------------------------------------------------------- Teile in Einbaulage fuer die 3D-Ansicht (viewer/build.py)
 if(part=="v_sattel")   sattel();
@@ -378,4 +395,6 @@ if(part=="v_anschlag") anschlag();
 if(part=="v_deck")     deck();
 if(part=="v_taster")   taster();
 if(part=="v_servo")    servo_dummy();
+if(part=="v_binder")   binder();
+if(part=="v_info")     echo(FRAMETOP=frame_top_z);
 if(part=="v_horn")     hull(){ rotate([0,90,0]) cylinder(d=7,h=1.6); translate([0,12,0]) rotate([0,90,0]) cylinder(d=4,h=1.6); }
