@@ -162,6 +162,27 @@ Pico GP14 (Pin 19) ─► Taster ─► Pico GND (Pin 18)
 - Beim Programmieren über USB den Schiebeschalter auf **Aus** stellen.
 - LiPo nie kurzschließen, nicht unbeaufsichtigt laden, nicht anstechen.
 
+### Variante: Seeed XIAO ESP32-C5 statt Pico
+
+Der XIAO (21 × 17,5 mm) ersetzt den Pico. Alles andere bleibt gleich: Akku, Lademodul, Schalter, Step-Up, Elko, Servo, Taster.
+
+```
+Step-Up OUT+ (5 V) ─┬─► Servo rot
+                    ├─► XIAO 5V
+                    └─► Elko +
+Step-Up OUT− (GND) ─┬─► Servo braun
+                    ├─► XIAO GND
+                    └─► Elko −
+
+XIAO D0 ─► Servo orange (Signal)
+XIAO D1 ─► Taster ─► XIAO GND
+```
+
+- Programm: `firmware/ballgrip_xiao_c5/ballgrip_xiao_c5.ino` (Arduino IDE, Board „XIAO_ESP32C5“, Paket „esp32“ von Espressif ab Version 3.3.1).
+- Beim Programmieren über USB-C den Schiebeschalter auf **Aus**, sonst treffen USB-Strom und Step-Up-Strom aufeinander.
+- Den XIAO mit der USB-C-Buchse an die Wandöffnung legen, an der beim Pico die USB-Buchse saß.
+- Die kleine WLAN-Antenne wird nicht gebraucht. Sie kann abgesteckt oder ins Gehäuse gelegt werden.
+
 ## 6. Zusammenbau
 
 1. **Programm aufspielen:** MicroPython auf den Pico (Thonny), dann `firmware/main.py` als `main.py` speichern.
