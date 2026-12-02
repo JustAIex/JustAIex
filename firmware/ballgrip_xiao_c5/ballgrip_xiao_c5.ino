@@ -1,14 +1,18 @@
 // BallGrip - Steuerung fuer Seeed XIAO ESP32-C5 (Arduino IDE)
 // Taster druecken -> Greifer schliesst, nochmal druecken -> Greifer oeffnet.
 //
-// Board in der Arduino IDE: "XIAO_ESP32C5"  (Paket "esp32" von Espressif, Version 3.3.1 oder neuer)
+// Board in der Arduino IDE: "XIAO_ESP32C5" (Paket "esp32" von Espressif ab 3.3.1)
+//                       oder "ESP32C5 Dev Module" (ab 3.3.0) - das Programm laeuft mit beiden.
 //
 // Anschluesse:  Servo-Signal (orange) -> D0
 //               Taster zwischen D1 und GND
 //               Servo rot -> 5 V vom Step-Up, Servo braun -> GND
 
-const int SERVO_PIN  = D0;
-const int TASTER_PIN = D1;
+// GPIO-Nummern direkt, damit es mit beiden Board-Eintraegen geht:
+// XIAO-Beschriftung D0 = GPIO1, D1 = GPIO0, gelbe LED = GPIO27
+const int SERVO_PIN  = 1;   // Loetpunkt D0
+const int TASTER_PIN = 0;   // Loetpunkt D1
+const int LED_PIN    = 27;  // LED auf dem XIAO
 
 // --- Hier einstellen -------------------------------------------------
 const int WINKEL_AUF = 60;   // Servowinkel fuer "offen"       (0..180)
@@ -39,7 +43,7 @@ void fahre(int ziel) {
 
 void setup() {
   pinMode(TASTER_PIN, INPUT_PULLUP);
-  pinMode(LED_BUILTIN, OUTPUT);
+  pinMode(LED_PIN, OUTPUT);
   ledcAttach(SERVO_PIN, PWM_FREQ, PWM_BITS);
   setzeWinkel(winkel);                 // beim Einschalten: offen
   Serial.begin(115200);
@@ -52,7 +56,7 @@ void loop() {
     if (digitalRead(TASTER_PIN) == LOW) {
       fahre(geschlossen ? WINKEL_AUF : WINKEL_ZU);
       geschlossen = !geschlossen;
-      digitalWrite(LED_BUILTIN, geschlossen ? HIGH : LOW);
+      digitalWrite(LED_PIN, geschlossen ? HIGH : LOW);
       Serial.println(geschlossen ? "zu" : "auf");
       while (digitalRead(TASTER_PIN) == LOW) {   // auf Loslassen warten
         delay(10);
