@@ -71,6 +71,14 @@ Die Datei einfach im Slicer öffnen (Bambu Studio, PrusaSlicer, OrcaSlicer oder 
 - **Probe-Slice** (PrusaSlicer, Einstellungen wie unten, langsame Standard-Geschwindigkeiten): 164 g PLA, etwa 15 h. Auf schnellen Druckern geht es deutlich schneller.
 - PrusaSlicer warnt beim **Schieber** vor „Floating bridge anchors“. Gemeint sind die Dächer über den vier Schlitzen, 8,7 mm breite Brücken, die an beiden Seiten aufliegen. Das druckt PLA sauber. Falls ein Dach doch etwas durchhängt und eine Krallennase klemmt: den Schlitz mit einer Nadelfeile nacharbeiten.
 
+### Logo auf dem Gehäuse
+
+Auf der großen Seite des Gehäuses ist das **ballGrip‑Logo** (Entwurf „Kralle“) 0,6 mm tief eingraviert, 52 × 44 mm groß. Es steht aufrecht, wenn man den Schläger mit der Spitze nach unten hält. Zwischen Krallen und Ball bleiben schmale Stege stehen, damit das Logo auch in einer Farbe lesbar ist. Es wird einfach mitgedruckt, ohne Stützen.
+
+![Logo auf dem Gehäuse](bilder/09_gehaeuse_logo.png)
+
+Ein- und ausschalten lässt es sich in `cad/greifer.scad` mit `logo_on`, die Tiefe mit `logo_tiefe`.
+
 ### Einstellungen
 
 Das PLA‑Standardprofil deines Slicers, dazu:

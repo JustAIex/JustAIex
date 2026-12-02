@@ -101,8 +101,14 @@ seat_d   = max(0, (frame_beam + bumper_extra - ch_top_w)/2) * ch_taper / ((ch_bo
 zcf      = zc_s + sqrt(pow(sad_R - seat_d, 2) - pow(sad_len/2, 2)) - sqrt(pow(tip_R, 2) - pow(sad_len/2, 2));
 frame_top_z = zcf + tip_R;
 
+/* [Logo-Gravur auf der grossen Gehaeuseseite] */
+logo_on    = true;
+logo_tiefe = 0.6;      // 3 Schichten a 0,2 mm; Wand bleibt 1,8 mm
+logo_zc    = -44;      // Mitte der Gravur (Wand reicht von -69 bis -19)
+
 $fn = 48;
 eps = 0.05;
+include <logo_gravur.scad>
 
 // ---------------------------------------------------------------- Helfer
 module zbox(x0,x1,y0,y1,z0,z1) translate([min(x0,x1),min(y0,y1),min(z0,z1)]) cube([abs(x1-x0),abs(y1-y0),abs(z1-z0)]);
@@ -231,7 +237,11 @@ module gehaeuse() difference(){
     zbox(-box_w/2-1, -in_w/2+1, -18, -14.5, z_sf-1, -65);
     // Schrauben Schuerze -> Sattel
     for(sx=[-1,1]) translate([sx*scr_x, 0, z_scr]) rotate([90,0,0]) cylinder(d=3.4, h=box_d+2, center=true, $fn=20);
+    // Logo auf der Seite -y, aufrecht lesbar, wenn die Schlaegerspitze nach unten zeigt
+    if(logo_on) logo_cut();
 }
+module logo_cut() multmatrix([[-1,0,0,0],[0,0,-1,-box_d/2+logo_tiefe],[0,-1,0,logo_zc],[0,0,0,1]])
+    linear_extrude(logo_tiefe+1) logo_2d();
 
 // ---------------------------------------------------------------- Sattel
 // Kanalquerschnitt (r = Abstand vom Kruemmungsmittelpunkt, h = quer zur Saitenebene)
