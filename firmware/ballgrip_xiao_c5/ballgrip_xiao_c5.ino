@@ -15,9 +15,12 @@ const int TASTER_PIN = 0;   // Loetpunkt D1
 const int LED_PIN    = 27;  // LED auf dem XIAO
 
 // --- Hier einstellen -------------------------------------------------
-const int WINKEL_AUF = 60;   // Servowinkel fuer "offen"       (0..180)
-const int WINKEL_ZU  = 120;  // Servowinkel fuer "geschlossen" (0..180)
-const int SCHRITT_MS = 8;    // Pause pro Grad: groesser = langsamer
+// SICHERE STARTWERTE fuer den ersten Test: 10 Grad Abstand zu beiden Enden
+// des Greifers (laut Modell ganz offen ca. 60, ganz zu ca. 121).
+// Wenn alles passt, mit servo_einstellen.ino die echten Werte suchen.
+const int WINKEL_AUF = 70;   // Servowinkel fuer "offen"       (0..180)
+const int WINKEL_ZU  = 110;  // Servowinkel fuer "geschlossen" (0..180)
+const int SCHRITT_MS = 15;   // Pause pro Grad: groesser = langsamer
 // ---------------------------------------------------------------------
 
 const int PWM_FREQ = 50;     // Servos erwarten 50 Hz
