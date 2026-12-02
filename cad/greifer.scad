@@ -103,7 +103,7 @@ frame_top_z = zcf + tip_R;
 
 /* [Logo-Gravur auf der grossen Gehaeuseseite] */
 logo_on    = true;
-logo_tiefe = 0.6;      // 3 Schichten a 0,2 mm; Wand bleibt 1,8 mm
+logo_tiefe = 1.0;      // 5 Schichten a 0,2 mm; Wand bleibt 1,4 mm
 logo_zc    = -44;      // Mitte der Gravur (Wand reicht von -69 bis -19)
 
 $fn = 48;

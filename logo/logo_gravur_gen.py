@@ -61,7 +61,7 @@ def thick_quad(p0, a, p1, w, n=30):
 size = 96
 words = []
 cx = 0.0
-for ch in "ball":
+for ch in "Ball":
     c, adv = glyph(L.reg, ch, size, cx, 0); words += c; cx += adv
 cx += size * 0.02
 idot = None
@@ -79,13 +79,16 @@ words = [[(x + tx_text, y + ty_text) for x, y in c] for c in words]
 idot = (idot[0] + tx_text, idot[1] + ty_text, idot[2])
 
 S = lambda pts: [(x + tx_sym, y) for x, y in pts]
-ball = S(circle(100, 122, 44))
-r = 44; bx, by = 100, 122; w = 0.11 * r
+ball = S(circle(100, 126, 44))
+r = 44; bx, by = 100, 126; w = 0.11 * r
 seams = [S(thick_quad((bx-r*0.95, by-r*0.62), (bx-r*0.28, by), (bx-r*0.95, by+r*0.62), w)),
          S(thick_quad((bx+r*0.95, by-r*0.62), (bx+r*0.28, by), (bx+r*0.95, by+r*0.62), w))]
 hub = [S([(56, 12), (144, 12), (144, 34), (56, 34)]), S([(92, 30), (108, 30), (108, 46), (92, 46)]), S(circle(100, 44, 9, 36))]
-claws = [S([(86, 40)] + cubic((86, 40), (40, 58), (30, 150), (94, 178)) + cubic((94, 178), (52, 152), (48, 84), (98, 50))),
-         S([(114, 40)] + cubic((114, 40), (160, 58), (170, 150), (106, 178)) + cubic((106, 178), (148, 152), (152, 84), (102, 50)))]
+def rot(pts, ang, cx, cy):
+    a = math.radians(ang); c, s_ = math.cos(a), math.sin(a)
+    return [(cx + (x-cx)*c - (y-cy)*s_, cy + (x-cx)*s_ + (y-cy)*c) for x, y in pts]
+claws = [S(rot([(86, 40)] + cubic((86, 40), (40, 58), (30, 150), (94, 178)) + cubic((94, 178), (52, 152), (48, 84), (98, 50)), L.OFFEN, 92, 44)),
+         S(rot([(114, 40)] + cubic((114, 40), (160, 58), (170, 150), (106, 178)) + cubic((106, 178), (148, 152), (152, 84), (102, 50)), -L.OFFEN, 108, 44))]
 dot = circle(idot[0], idot[1], idot[2], 36)
 
 allpts = [p for c in words + [ball] + hub + claws for p in c]

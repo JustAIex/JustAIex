@@ -73,7 +73,7 @@ Die Datei einfach im Slicer öffnen (Bambu Studio, PrusaSlicer, OrcaSlicer oder 
 
 ### Logo auf dem Gehäuse
 
-Auf der großen Seite des Gehäuses ist das **ballGrip‑Logo** (Entwurf „Kralle“) 0,6 mm tief eingraviert, 52 × 44 mm groß. Es steht aufrecht, wenn man den Schläger mit der Spitze nach unten hält. Zwischen Krallen und Ball bleiben schmale Stege stehen, damit das Logo auch in einer Farbe lesbar ist. Es wird einfach mitgedruckt, ohne Stützen.
+Auf der großen Seite des Gehäuses ist das **BallGrip‑Logo** (Entwurf „Kralle“, mit geöffneten Krallen) 1,0 mm tief eingraviert, 53 × 44 mm groß. Die Wand bleibt dort 1,4 mm dick. Es steht aufrecht, wenn man den Schläger mit der Spitze nach unten hält. Zwischen Krallen und Ball bleiben schmale Stege stehen, damit das Logo auch in einer Farbe lesbar ist. Es wird einfach mitgedruckt, ohne Stützen.
 
 ![Logo auf dem Gehäuse](bilder/09_gehaeuse_logo.png)
 

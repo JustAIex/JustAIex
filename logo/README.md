@@ -1,4 +1,4 @@
-# ballGrip – Logo-Entwürfe
+# BallGrip – Logo-Entwürfe
 
 ![Übersicht](uebersicht.png)
 
@@ -16,4 +16,4 @@
 |---|---|---|
 | Tennisball-Gelb | `#D4E52B` | Ball |
 | Krallen-Orange | `#E2552F` | Krallen, „Grip“ (gleiche Farbe wie die Krallen im 3D‑Modell) |
-| Tinte | `#14202E` | „ball“, Halter |
+| Tinte | `#14202E` | „Ball“, Halter |

@@ -11,6 +11,7 @@ OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 
 INK, BALL, CLAW, SEAM = "#14202E", "#D4E52B", "#E2552F", "#FFFFFF"
+OFFEN = 24   # Oeffnungswinkel der Krallen im Logo "Kralle" (Grad)
 INK_D, CLAW_D = "#F2F5F8", "#FF6B45"   # Varianten fuer dunklen Hintergrund
 
 reg = TTFont(os.path.join(FONTS, "outfit-latin-400-normal.woff"))
@@ -45,7 +46,7 @@ def ball(cx, cy, r, seam_w=None):
 def wordmark(x, y, size, ink=INK, claw=CLAW):
     """'ball' normal, 'Grip' fett, i-Punkt als Tennisball. y = Grundlinie. Gibt (svg, breite) zurueck."""
     parts, cx = [], x
-    for ch in "ball":
+    for ch in "Ball":
         d, adv = glyph_path(reg, ch, size, cx, y); parts.append(f'<path d="{d}" fill="{ink}"/>'); cx += adv
     cx += size * 0.02
     for ch in "Grıp":
@@ -88,11 +89,11 @@ def symbol_bluete(tx=0, ty=0, scale=1.0):
 
 
 def symbol_kralle(tx=0, ty=0, scale=1.0, ink=INK):
-    g = [ball(100, 122, 44),
+    g = [ball(100, 126, 44),
          f'<rect x="56" y="12" width="88" height="22" rx="8" fill="{ink}"/>',
          f'<rect x="92" y="30" width="16" height="16" fill="{ink}"/>',
-         f'<path d="M86 40 C40 58 30 150 94 178 C52 152 48 84 98 50 Z" fill="{CLAW}"/>',
-         f'<path d="M114 40 C160 58 170 150 106 178 C148 152 152 84 102 50 Z" fill="{CLAW}"/>',
+         f'<path transform="rotate({OFFEN} 92 44)" d="M86 40 C40 58 30 150 94 178 C52 152 48 84 98 50 Z" fill="{CLAW}"/>',
+         f'<path transform="rotate({-OFFEN} 108 44)" d="M114 40 C160 58 170 150 106 178 C148 152 152 84 102 50 Z" fill="{CLAW}"/>',
          f'<circle cx="100" cy="44" r="9" fill="{ink}"/>']
     return f'<g transform="translate({tx} {ty}) scale({scale})">{"".join(g)}</g>'
 
