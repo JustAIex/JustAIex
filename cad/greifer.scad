@@ -243,7 +243,7 @@ module gehaeuse() difference(){
     zbox(in_w/2-1, box_w/2+1,   5.6, 18.2, z_sf-1, -59.5);
     // Schiebeschalter + Kabelausgang (-x)
     zbox(-box_w/2-1, -in_w/2+1, -9.5, -0.7, -66.6, -62.4);
-    zbox(-box_w/2-1, -in_w/2+1, -18, -14.5, z_sf-1, -65);
+    zbox(-box_w/2-1, -in_w/2+1, 14.5, 18, z_sf-1, -65);   // Kabelausgang Taster (Ecke weg von der Logo-Seite)
     // Schrauben Schuerze -> Sattel
     for(sx=[-1,1]) translate([sx*scr_x, 0, z_scr]) rotate([90,0,0]) cylinder(d=3.4, h=box_d+2, center=true, $fn=20);
     // Logo auf der Seite -y, aufrecht lesbar, wenn die Schlaegerspitze nach unten zeigt

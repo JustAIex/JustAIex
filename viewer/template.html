@@ -329,10 +329,10 @@ m=mat(p,p.color,{metalness:.6,roughness:.35});
 
 p=part({id:'kabel',pos:19,name:'Tasterkabel, 2-adrig',kind:'kauf',qty:1,color:0x30353D,
   wo:'Vom Gehäuse an der Rahmenseite entlang bis zum Taster.',wie:'Kabelbinder alle 10 bis 15 cm.'});
-(function(){ const pts=[V(-33,-16.2,-67),V(-40,-15.5,-70),V(-44,-14,-82)];
-  for(let t=-0.36;t>-2.74;t-=0.14) pts.push(V((HOOP.a-6)*Math.sin(t),-13.6,HOOP.zc+(HOOP.b-6)*Math.cos(t)));
-  pts.push(V(-34,-13.6,-455),V(-14,-13.6,-535),V(-3,-15,-543),V(0,-15.5,-546));
-  o=item(p,new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),160,1.4,8,false),mat(p,p.color)),[0,0,0]); anchor(p,o,-127,-14,HOOP.zc); })();
+(function(){ const pts=[V(-33,16.2,-67),V(-40,15.5,-70),V(-44,14,-82)];
+  for(let t=-0.36;t>-2.74;t-=0.14) pts.push(V((HOOP.a-6)*Math.sin(t),13.6,HOOP.zc+(HOOP.b-6)*Math.cos(t)));
+  pts.push(V(-34,13.6,-455),V(-16,13.6,-528),V(-19,8,-538),V(-19,-8,-543),V(-6,-15,-546),V(0,-15.5,-546));
+  o=item(p,new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),160,1.4,8,false),mat(p,p.color)),[0,0,0]); anchor(p,o,-127,14,HOOP.zc); })();
 
 p=part({id:'binder',pos:20,name:'Kabelbinder 200 × 3,6',kind:'kauf',qty:3,color:0xEDE8DA,
   wo:'In den drei Nuten des Sattels, um Sattel und Rahmen herum.',wie:'Unter dem Rahmen zwischen den Saiten durchführen und festziehen. Verschluss unten am Rahmen, nicht unter dem Gehäuse.'});
