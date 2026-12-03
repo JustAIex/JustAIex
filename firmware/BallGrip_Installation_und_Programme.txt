@@ -1,0 +1,134 @@
+BALLGRIP - INSTALLATION UND PROGRAMME
+=====================================
+Fuer: Seeed XIAO ESP32-C5 an einem Windows-PC
+Servo-Signal an D0, Knopf an D1 und GND, gelbe LED an GPIO27.
+Servo-Winkel nur zwischen 60 und 121 Grad (sonst stoesst die Mechanik an).
+
+
+------------------------------------------------------------
+1. INSTALLATIONSBEFEHLE  (Windows, PowerShell)
+------------------------------------------------------------
+
+# arduino-cli installieren (danach PowerShell schliessen und neu oeffnen)
+winget install ArduinoSA.CLI
+
+# ESP32-Paket einrichten
+arduino-cli config init
+arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+arduino-cli core update-index
+arduino-cli core install esp32:esp32
+
+# Pruefen: esp32:esp32 muss Version 3.3.1 oder neuer haben, und das Board muss gefunden werden
+arduino-cli core list
+arduino-cli board listall XIAO_ESP32C5
+
+
+HOCHLADEN (COMx durch den Port ersetzen, den "arduino-cli board list" zeigt):
+
+cd $HOME\Desktop
+arduino-cli board list
+arduino-cli compile --fqbn esp32:esp32:XIAO_ESP32C5:CDCOnBoot=cdc ballgrip_xiao_c5
+arduino-cli upload -p COMx --fqbn esp32:esp32:XIAO_ESP32C5:CDCOnBoot=cdc ballgrip_xiao_c5
+arduino-cli monitor -p COMx -c baudrate=115200
+
+- Monitor beenden: Strg + C
+- "Failed to connect": Taste B gedrueckt halten, kurz R druecken, B loslassen, nochmal hochladen.
+- Kein COM-Port: anderes USB-C-Kabel nehmen (viele koennen nur laden), direkt am PC einstecken.
+- Board unbekannt: Notloesung --fqbn esp32:esp32:esp32c5 (das Programm laeuft damit auch).
+
+
+------------------------------------------------------------
+2. BALLGRIP-PROGRAMM
+   Speichern als: Desktop\ballgrip_xiao_c5\ballgrip_xiao_c5.ino
+   (Ordner und Datei muessen gleich heissen)
+------------------------------------------------------------
+
+// BallGrip - Steuerung fuer Seeed XIAO ESP32-C5 (Arduino)
+// Taster druecken -> Greifer schliesst, nochmal druecken -> Greifer oeffnet.
+// Servo-Signal an D0 (GPIO1), Taster zwischen D1 (GPIO0) und GND, LED an GPIO27.
+
+const int SERVO_PIN  = 1;   // D0
+const int TASTER_PIN = 0;   // D1
+const int LED_PIN    = 27;  // gelbe LED
+
+// --- Hier einstellen -------------------------------------------------
+// Sichere Startwerte: 10 Grad Abstand zu beiden Enden (Mechanik: offen ca. 60, zu ca. 121)
+const int WINKEL_AUF = 70;   // Servowinkel fuer "offen"
+const int WINKEL_ZU  = 110;  // Servowinkel fuer "geschlossen"
+const int SCHRITT_MS = 15;   // Pause pro Grad: groesser = langsamer
+// ---------------------------------------------------------------------
+
+const int PWM_FREQ = 50;     // Servos erwarten 50 Hz
+const int PWM_BITS = 14;
+
+int  winkel      = WINKEL_AUF;
+bool geschlossen = false;
+
+void setzeWinkel(int grad) {
+  uint32_t puls_us = 500 + (uint32_t)grad * 2000 / 180;          // 0,5 ms .. 2,5 ms
+  uint32_t duty    = puls_us * ((1UL << PWM_BITS) - 1) / 20000;
+  ledcWrite(SERVO_PIN, duty);
+}
+
+void fahre(int ziel) {
+  int richtung = (ziel > winkel) ? 1 : -1;
+  while (winkel != ziel) { winkel += richtung; setzeWinkel(winkel); delay(SCHRITT_MS); }
+}
+
+void setup() {
+  pinMode(TASTER_PIN, INPUT_PULLUP);
+  pinMode(LED_PIN, OUTPUT);
+  ledcAttach(SERVO_PIN, PWM_FREQ, PWM_BITS);
+  setzeWinkel(winkel);                 // beim Einschalten: offen
+  Serial.begin(115200);
+  Serial.println("BallGrip bereit");
+}
+
+void loop() {
+  if (digitalRead(TASTER_PIN) == LOW) {
+    delay(30);                                   // entprellen
+    if (digitalRead(TASTER_PIN) == LOW) {
+      fahre(geschlossen ? WINKEL_AUF : WINKEL_ZU);
+      geschlossen = !geschlossen;
+      digitalWrite(LED_PIN, geschlossen ? HIGH : LOW);
+      Serial.println(geschlossen ? "zu" : "auf");
+      while (digitalRead(TASTER_PIN) == LOW) delay(10);
+      delay(80);
+    }
+  }
+  delay(10);
+}
+
+
+------------------------------------------------------------
+3. EINSTELLPROGRAMM FUER DIE WINKEL
+   Speichern als: Desktop\servo_einstellen\servo_einstellen.ino
+   Hochladen wie oben, nur mit servo_einstellen statt ballgrip_xiao_c5.
+------------------------------------------------------------
+
+// Servo einstellen: Zahl (Grad) im seriellen Monitor senden, Servo faehrt langsam dorthin.
+const int PIN = 1;   // D0
+int winkel = 90;
+void setzeWinkel(int g) { ledcWrite(PIN, (500 + (uint32_t)g * 2000 / 180) * ((1UL << 14) - 1) / 20000); }
+void setup() {
+  Serial.begin(115200); delay(1500);
+  ledcAttach(PIN, 50, 14); setzeWinkel(winkel);
+  Serial.println("Winkel 60..121 eingeben");
+}
+void loop() {
+  if (Serial.available()) {
+    int ziel = constrain(Serial.parseInt(), 60, 121);
+    while (Serial.available()) Serial.read();
+    int r = (ziel > winkel) ? 1 : -1;
+    while (winkel != ziel) { winkel += r; setzeWinkel(winkel); delay(15); }
+    Serial.print("Servo bei "); Serial.println(winkel);
+  }
+}
+
+SO FINDEST DU DIE WINKEL:
+- Seriellen Monitor oeffnen (115200), Zahl eintippen, Enter.
+  Der Servo faehrt langsam dorthin (nur 60 bis 121).
+- OFFEN: die Zahl, bei der die Krallen ganz offen sind, ohne anzustossen.
+- ZU:    die Zahl, bei der sie den Ball gerade fest halten.
+- Beide im BallGrip-Programm bei WINKEL_AUF und WINKEL_ZU eintragen und wieder hochladen.
+- Dreht der Servo falsch herum: die beiden Werte tauschen.
