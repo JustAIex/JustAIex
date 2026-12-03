@@ -372,44 +372,41 @@ schaft_h     = 21;     // Schaftdicke quer zur Saitenebene (Yonex: 21 mm)
 schaft_r     = 5;      // Eckenradius des Schafts
 ks_L   = knopf_mutter + 2*2.5;      // Laenge entlang des Schafts (= Topfdurchmesser)
 ks_t   = 2.5;                       // Wandstaerke
-ks_sp  = 1.5;                       // Luft zwischen Ober- und Unterteil: die Schrauben ziehen die Schelle fest
-ks_y1  = schaft_w/2 + 0.3;          // Innenkante Schaftkanal (Seite zum Topf)
+ks_g   = 0.75;                      // halbe Fuge: zwischen den Haelften bleiben 1,5 mm, die Schrauben ziehen die Schelle fest
+ks_y1  = schaft_w/2 + 0.3;          // Innenkante Schaftkanal
 ks_yp  = ks_y1 + 2 + knopf_mutter/2;   // Mitte des Tasters
 ks_rp  = knopf_mutter/2 + ks_t;        // Aussenradius Topf
 ks_z0  = -schaft_h/2;  ks_z1 = schaft_h/2;
-ks_ys  = [-(ks_y1 + ks_t + 3.4), ks_yp + ks_rp + 1.6];   // Schrauben: je eine pro Seite
+ks_lt  = 4;                          // Dicke einer Lasche
+ks_ys  = [-(ks_y1 + ks_t + 4.6), ks_yp + ks_rp + 4.6];   // Schrauben M3x10: je eine Lasche pro Seite
 kh_top = ks_z1 + knopf_platte;      // Oberkante (fuer die 3D-Ansicht)
 
 module schaft_2d(extra=0) offset(r=schaft_r+extra) square([schaft_w-2*schaft_r, schaft_h-2*schaft_r], center=true);
 module schaft_kanal(extra=0.3) rotate([0,90,0]) rotate([0,0,90]) linear_extrude(ks_L+2, center=true) schaft_2d(extra);
 
-module knopfschelle_oben() difference(){
+// Umriss von oben: Kappe ueber dem Schaft + Topf daneben, Ecken gerundet
+module ks_umriss() offset(r=2, $fn=24) offset(delta=-2) hull(){
+    translate([-ks_L/2, -(ks_y1+ks_t)]) square([ks_L, ks_y1+ks_t+ks_yp]);
+    translate([0,ks_yp]) circle(r=ks_rp, $fn=96);
+}
+module ks_lasche(y) hull(){ translate([0,y]) circle(r=4.6, $fn=32); translate([0, y-sign(y)*6]) square([13,1], center=true); }
+
+// Eine Haelfte (z > 0). Oben und unten haben denselben Umriss, oben mit Knopfloch, unten mit Kabelloch und Muttern.
+module ks_haelfte(oben) difference(){
     union(){
-        hull(){                                                    // Kappe ueber dem Schaft mit Flansch
-            for(y=[ks_ys[0]-1.5, ks_y1+ks_t-2]) for(z=[ks_z0+ks_sp+2, kh_top-2])
-                translate([0,y,z]) rotate([0,90,0]) cylinder(r=2, h=ks_L, center=true, $fn=24);
-        }
-        translate([0,ks_yp,ks_z0+ks_sp]) cylinder(r=ks_rp, h=kh_top-ks_z0-ks_sp, $fn=96);       // Topf
-        zbox(-ks_L/2, ks_L/2, ks_y1, ks_yp, ks_z0+ks_sp, kh_top);                                // Steg
-        translate([0,ks_ys[1],ks_z0+ks_sp]) cylinder(r=4, h=kh_top-ks_z0-ks_sp, $fn=32);         // Schraubenauge
-        hull(){ translate([0,ks_yp,ks_z0+ks_sp]) cylinder(r=ks_rp-6, h=kh_top-ks_z0-ks_sp, $fn=48);
-                translate([0,ks_ys[1],ks_z0+ks_sp]) cylinder(r=4, h=kh_top-ks_z0-ks_sp, $fn=32); }
+        translate([0,0,ks_g]) linear_extrude(kh_top-ks_g) ks_umriss();
+        for(y=ks_ys) translate([0,0,ks_g]) linear_extrude(ks_lt) ks_lasche(y);
     }
     schaft_kanal();
-    translate([0,0,ks_z0-ks_t]) zbox(-ks_L, ks_L, -ks_y1, ks_y1, 0, ks_t+schaft_r);              // unten offen
-    translate([0,ks_yp,ks_z0]) cylinder(d=knopf_mutter, h=ks_z1-ks_z0, $fn=96);                 // Topf innen
-    translate([0,ks_yp,ks_z1-1]) cylinder(d=knopf_d+0.4, h=knopf_platte+2, $fn=96);             // Loch fuer den Taster
-    for(y=ks_ys) translate([0,y,ks_z0-5]) cylinder(d=3.4, h=40, $fn=20);                        // Schrauben
-}
-module knopfschelle_unten() difference(){
-    hull() for(y=[ks_ys[0]-1.5, ks_ys[1]+1.5]) for(x=[-ks_L/2+3, ks_L/2-3])
-        translate([x,y,ks_z0-ks_t]) cylinder(r=3, h=ks_t, $fn=24);
+    translate([0,ks_yp,-1]) cylinder(d=knopf_mutter, h=ks_z1+1, $fn=96);                                 // Topf innen
+    translate([0,ks_yp,ks_z1-1]) cylinder(d=oben ? knopf_d+0.4 : 14, h=knopf_platte+2, $fn=96);         // Knopfloch / Kabelloch
     for(y=ks_ys) {
-        translate([0,y,ks_z0-ks_t-1]) cylinder(d=3.4, h=ks_t+2, $fn=20);
-        translate([0,y,ks_z0-ks_t-1]) cylinder(d=6.6, h=1+1.8, $fn=6);                       // Mutter M3 (versenkt)
+        translate([0,y,-1]) cylinder(d=3.4, h=ks_lt+3, $fn=20);                                          // Schraube M3
+        if(!oben) translate([0,y,ks_g+ks_lt-2.4]) cylinder(d=6.6, h=3, $fn=6);                           // Mutter M3 versenkt
     }
-    translate([0,ks_yp,ks_z0-ks_t-1]) cylinder(d=14, h=ks_t+2, $fn=48);                         // Loetfahnen und Kabel
 }
+module knopfschelle_oben()  ks_haelfte(true);
+module knopfschelle_unten() mirror([0,0,1]) ks_haelfte(false);
 module taster() { knopfschelle_oben(); knopfschelle_unten(); }   // fuer die 3D-Ansicht
 
 // Lochprobe: drei Loecher 16 / 19 / 22 mm
@@ -540,8 +537,8 @@ if(part=="passprobe") difference(){
     }
 }
 if(part=="koppel")   koppel();
-if(part=="taster")   translate([0,0,kh_top]) rotate([180,0,0]) knopfschelle_oben();   // Oberseite aufs Druckbett
-if(part=="knopf_unten") translate([0,0,-ks_z0]) rotate([180,0,0]) knopfschelle_unten(); // Auflageseite aufs Bett, Muttern oben
+if(part=="taster")   translate([0,0,-ks_g]) knopfschelle_oben();   // Fuge aufs Druckbett (Laschen liegen flach)
+if(part=="knopf_unten") translate([0,0,-ks_g]) rotate([180,0,0]) knopfschelle_unten(); // Fuge aufs Druckbett, Muttern oben
 if(part=="lochprobe") lochprobe();
 
 // ---------------------------------------------------------------- Teile in Einbaulage fuer die 3D-Ansicht (viewer/build.py)
