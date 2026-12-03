@@ -360,34 +360,58 @@ module deck() difference(){
 }
 
 // ---------------------------------------------------------------- Tasterhalter (am Griff)
-// Knopfhalter am Griff fuer einen runden Metall-Einbautaster (mit RGB-Ring)
-// Lokale Koordinaten: Griffachse = x, Griffmitte = Ursprung, Knopf zeigt nach +z
-/* [Knopfhalter] */
-knopf_d     = 16;      // Einbaudurchmesser (Gewinde) des Tasters: 16, 19 oder 22 mm, mit lochprobe pruefen
-knopf_L     = 32;      // Platz unter der Platte fuer Gehaeuse, Mutter und Loetfahnen
-knopf_platte = 3;      // Plattendicke (Taster wird mit seiner Mutter von unten festgezogen)
-griff_R     = 17.8;    // Griff: Yonex-Griffgroesse 2 ca. 33-36 mm ueber Eck, Sattelradius mit Luft
-kh_len      = 30;      // Laenge entlang des Griffs
-kh_innen    = max(26, knopf_d + 10);  // Innenbreite (Platz fuer die Mutter)
-kh_w        = kh_innen + 8;
-kh_base     = griff_R + 5;            // Oberkante des Sattels
-kh_top      = kh_base + knopf_L + knopf_platte;
+// Knopfschelle am Schaft (Viereckteil zwischen Griff und Herz) fuer den runden Metall-Taster
+// Lokale Koordinaten: Schaftachse = x, Schaftbreite (in der Saitenebene) = y, Schaftdicke (Beam) = z
+// Der Taster sitzt in einem Topf NEBEN dem Schaft, Knopf oben bündig: nur 2,5 mm ueber der Schaftflaeche.
+/* [Knopfschelle] */
+knopf_d      = 16;     // Gewinde des Tasters (vom Foto mit 1-Euro-Muenze: ca. 16 mm)
+knopf_mutter = 22;     // Innendurchmesser des Topfs: Platz fuer Mutter und Rand (ca. 22 mm)
+knopf_platte = 2.5;    // Wand ueber Schaft und Topf, Taster wird mit seiner Mutter von unten festgezogen
+schaft_w     = 26;     // Schaftbreite in der Saitenebene (geschaetzt, bitte messen)
+schaft_h     = 21;     // Schaftdicke quer zur Saitenebene (Yonex: 21 mm)
+schaft_r     = 5;      // Eckenradius des Schafts
+ks_L   = knopf_mutter + 2*2.5;      // Laenge entlang des Schafts (= Topfdurchmesser)
+ks_t   = 2.5;                       // Wandstaerke
+ks_sp  = 1.5;                       // Luft zwischen Ober- und Unterteil: die Schrauben ziehen die Schelle fest
+ks_y1  = schaft_w/2 + 0.3;          // Innenkante Schaftkanal (Seite zum Topf)
+ks_yp  = ks_y1 + 2 + knopf_mutter/2;   // Mitte des Tasters
+ks_rp  = knopf_mutter/2 + ks_t;        // Aussenradius Topf
+ks_z0  = -schaft_h/2;  ks_z1 = schaft_h/2;
+ks_ys  = [-(ks_y1 + ks_t + 3.4), ks_yp + ks_rp + 1.6];   // Schrauben: je eine pro Seite
+kh_top = ks_z1 + knopf_platte;      // Oberkante (fuer die 3D-Ansicht)
 
-module taster() difference(){
+module schaft_2d(extra=0) offset(r=schaft_r+extra) square([schaft_w-2*schaft_r, schaft_h-2*schaft_r], center=true);
+module schaft_kanal(extra=0.3) rotate([0,90,0]) rotate([0,0,90]) linear_extrude(ks_L+2, center=true) schaft_2d(extra);
+
+module knopfschelle_oben() difference(){
     union(){
-        zbox(-kh_len/2, kh_len/2, -kh_w/2, kh_w/2, griff_R*0.35, kh_base);                    // Sattel
-        for(sy=[-1,1]) zbox(-kh_len/2, kh_len/2, sy*kh_innen/2, sy*kh_w/2, kh_base-eps, kh_top); // Seitenwaende
-        zbox(-kh_len/2, kh_len/2, -kh_w/2, kh_w/2, kh_top-knopf_platte, kh_top);              // Platte
-        // 45-Grad-Schraegen innen am Sattel: kuerzere Bruecke beim Druck, Taster (bis 16 mm breit) bleibt frei
-        for(sy=[-1,1]) hull(){
-            zbox(-kh_len/2, kh_len/2, sy*kh_innen/2, sy*(kh_innen/2-5), kh_base-eps, kh_base);
-            zbox(-kh_len/2, kh_len/2, sy*kh_innen/2, sy*(kh_innen/2-0.01), kh_base, kh_base+5);
+        hull(){                                                    // Kappe ueber dem Schaft mit Flansch
+            for(y=[ks_ys[0]-1.5, ks_y1+ks_t-2]) for(z=[ks_z0+ks_sp+2, kh_top-2])
+                translate([0,y,z]) rotate([0,90,0]) cylinder(r=2, h=ks_L, center=true, $fn=24);
         }
+        translate([0,ks_yp,ks_z0+ks_sp]) cylinder(r=ks_rp, h=kh_top-ks_z0-ks_sp, $fn=96);       // Topf
+        zbox(-ks_L/2, ks_L/2, ks_y1, ks_yp, ks_z0+ks_sp, kh_top);                                // Steg
+        translate([0,ks_ys[1],ks_z0+ks_sp]) cylinder(r=4, h=kh_top-ks_z0-ks_sp, $fn=32);         // Schraubenauge
+        hull(){ translate([0,ks_yp,ks_z0+ks_sp]) cylinder(r=ks_rp-6, h=kh_top-ks_z0-ks_sp, $fn=48);
+                translate([0,ks_ys[1],ks_z0+ks_sp]) cylinder(r=4, h=kh_top-ks_z0-ks_sp, $fn=32); }
     }
-    rotate([0,90,0]) cylinder(r=griff_R, h=kh_len+2, center=true, $fn=120);                    // liegt auf dem Griff
-    translate([0,0,kh_top-knopf_platte-1]) cylinder(d=knopf_d+0.4, h=knopf_platte+2, $fn=96);  // Loch fuer den Taster
-    for(sx=[-1,1]) zbox(sx*9-2.6, sx*9+2.6, -kh_w, kh_w, griff_R+1, griff_R+3.2);               // Tunnel fuer 2 Kabelbinder
+    schaft_kanal();
+    translate([0,0,ks_z0-ks_t]) zbox(-ks_L, ks_L, -ks_y1, ks_y1, 0, ks_t+schaft_r);              // unten offen
+    translate([0,ks_yp,ks_z0]) cylinder(d=knopf_mutter, h=ks_z1-ks_z0, $fn=96);                 // Topf innen
+    translate([0,ks_yp,ks_z1-1]) cylinder(d=knopf_d+0.4, h=knopf_platte+2, $fn=96);             // Loch fuer den Taster
+    for(y=ks_ys) translate([0,y,ks_z0-5]) cylinder(d=3.4, h=40, $fn=20);                        // Schrauben
 }
+module knopfschelle_unten() difference(){
+    hull() for(y=[ks_ys[0]-1.5, ks_ys[1]+1.5]) for(x=[-ks_L/2+3, ks_L/2-3])
+        translate([x,y,ks_z0-ks_t]) cylinder(r=3, h=ks_t, $fn=24);
+    for(y=ks_ys) {
+        translate([0,y,ks_z0-ks_t-1]) cylinder(d=3.4, h=ks_t+2, $fn=20);
+        translate([0,y,ks_z0-ks_t-1]) cylinder(d=6.6, h=1+1.8, $fn=6);                       // Mutter M3 (versenkt)
+    }
+    translate([0,ks_yp,ks_z0-ks_t-1]) cylinder(d=14, h=ks_t+2, $fn=48);                         // Loetfahnen und Kabel
+}
+module taster() { knopfschelle_oben(); knopfschelle_unten(); }   // fuer die 3D-Ansicht
+
 // Lochprobe: drei Loecher 16 / 19 / 22 mm
 module lochprobe() difference(){
     zbox(0, 84, 0, 30, 0, knopf_platte);
@@ -516,7 +540,8 @@ if(part=="passprobe") difference(){
     }
 }
 if(part=="koppel")   koppel();
-if(part=="taster")   translate([0,0,kh_top]) rotate([180,0,0]) taster();   // Platte aufs Druckbett (Bruecke innen 16 mm)
+if(part=="taster")   translate([0,0,kh_top]) rotate([180,0,0]) knopfschelle_oben();   // Oberseite aufs Druckbett
+if(part=="knopf_unten") translate([0,0,-ks_z0]) rotate([180,0,0]) knopfschelle_unten(); // Auflageseite aufs Bett, Muttern oben
 if(part=="lochprobe") lochprobe();
 
 // ---------------------------------------------------------------- Teile in Einbaulage fuer die 3D-Ansicht (viewer/build.py)

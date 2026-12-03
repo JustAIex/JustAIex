@@ -95,17 +95,18 @@ PLATTEN = {
         ("Koppelstange",     "koppel",   0,  78.0,  46.8),
         ("Anschlagring",     "anschlag", 0,   0.0,  70.0),
         ("Schieber",         "spule",    0,  40.0,  70.0),
-        ("Knopfhalter",      "taster",   0,  72.2,  70.0),
+        ("Knopfschelle oben", "taster",  1,  72.2,  70.0),
+        ("Knopfschelle unten", "knopf_unten", 0, 159.2, 80.0),
         ("Kralle 1",         "kralle",   0,   0.0, 110.0),
         ("Kralle 2",         "kralle",   0,  39.8, 110.0),
         ("Kralle 3",         "kralle",   0,  79.6, 110.0),
         ("Kralle 4",         "kralle",   0, 119.4, 110.0),
         ("Sattel",           "sattel",   1, 155.5,   0.0),
-        ("Servo-Halteplatte", "servo_halter", 1, 108.2, 70.0),
+        ("Servo-Halteplatte", "servo_halter", 0, 192.2, 80.0),
     ],
 }
 FARBEN = {"gehaeuse": "SlateGray", "deck": "Tan", "koppel": "Crimson", "anschlag": "DimGray", "spule": "Orange",
-          "taster": "LightSlateGray", "kralle": "Tomato", "sattel": "DarkCyan", "servo_halter": "Gold"}
+          "taster": "LightSlateGray", "kralle": "Tomato", "sattel": "DarkCyan", "servo_halter": "Gold", "knopf_unten": "LightSlateGray"}
 
 
 def vorschau(objs):
