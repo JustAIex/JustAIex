@@ -207,7 +207,7 @@ XIAO D1 ─► Taster ─► XIAO GND
    **Servo-Halteplatte** quer über Servo und Laschen legen (Leiste nach unten zum Servo) und mit 2× M3×10 in die Pfosten schrauben. Sie drückt den Servo ins Bett, damit er sich beim Öffnen nicht heraushebelt.
 6. **Finger einsetzen:** jeden Finger von außen in seinen Schlitz schieben, bis die Nase im Schieber sitzt. M3×25 durch den seitlichen Kanal eindrehen. Nur anlegen, nicht festziehen, der Finger muss frei schwingen.
 7. Anschlagring unten aufkleben. Schrumpfschlauch auf die Fingerspitzen.
-8. Elektronikträger auf die vier Auflagen legen, Schalter in die Wandöffnung kleben, Tasterkabel durch die Kerbe führen, ein Stück Schaumstoff obenauf.
+8. Elektronikträger auf die vier Auflagen legen. Den **Schiebeschalter in den Schalterkäfig schieben** (von der offenen Seite, bis zum Anschlag; der Hebel schaut durch den Schlitz). Tasterkabel durch die Kerbe führen, ein Stück Schaumstoff obenauf.
 9. **Sattel befestigen:** Moosgummi in den Kanal kleben, Sattel auf die Rahmenspitze setzen und mit 3 Kabelbindern festziehen (Abschnitt 2).
 10. Gehäuse über den Sattel schieben, 4× M3×8 seitlich in den Sattel drehen. Tasterhalter am Griff mit Kabelbindern befestigen, Kabel am Rahmen entlang mit Kabelbindern.
 11. **Einstellen:** in `main.py` `WINKEL_AUF` und `WINKEL_ZU` in 5°‑Schritten anpassen, bis der Greifer den Ball sicher hält. Wenn der Servo im geschlossenen Zustand brummt, `WINKEL_ZU` ein paar Grad zurücknehmen. Läuft er falsch herum, die beiden Werte tauschen.
@@ -258,3 +258,11 @@ Für den runden **Metall-Einbautaster mit RGB-Ring**. Ein kleiner Turm sitzt obe
 - **Platz darunter:** 32 mm für Gehäuse, Mutter und Lötfahnen des Tasters. Ist dein Taster länger, `knopf_L` erhöhen.
 - **Griff:** Der Sattel hat Radius 17,8 mm und passt auf übliche Griffgrößen (ca. 32 bis 36 mm über Eck).
 - **Druck:** Platte nach unten aufs Bett, ohne Stützen. Zwei 45°-Schrägen innen verkürzen die Brücke über dem Innenraum auf 16 mm. PrusaSlicer meldet dafür „Long bridging extrusions“; 16 mm schafft PLA aber sauber.
+
+## Schalterkäfig
+
+Der Schiebeschalter (SS12D00) sitzt in einem **Käfig**, der direkt ins Gehäuse gedruckt ist: zwei Führungen, eine Rückwand mit Schlitz für die drei Beinchen und ein Anschlag. Den Schalter vor dem Aufsetzen des Sattels von der offenen Seite einschieben, bis er am Anschlag sitzt; der Hebel gleitet dabei in den Schlitz der Wand. Der Sattel hält ihn danach drin, Kleber ist nicht nötig. Die Kabel vorher an die Beinchen löten.
+
+![Schalterkäfig](bilder/14_schalterkaefig.png)
+
+Maße für den SS12D00: Körper 8,6 × 3,6 × 3,6 mm. Ist dein Schalter anders, in `cad/greifer.scad` unter „Schalterkaefig“ `sw_L`, `sw_H` und `sw_T` anpassen.

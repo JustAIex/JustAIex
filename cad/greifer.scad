@@ -102,6 +102,21 @@ r_bot    = sad_R - wall_d;                                         // Unterkante
 zcf      = zc_s + sqrt(pow(sad_R, 2) - pow(sad_len/2, 2)) - sqrt(pow(tip_R, 2) - pow(sad_len/2, 2));
 frame_top_z = zcf + tip_R;
 
+/* [Schalterkaefig] */
+sw_L   = 8.6;          // Schiebeschalter SS12D00: Koerperlaenge (quer, y)
+sw_H   = 3.6;          // Koerperhoehe (z)
+sw_T   = 3.6;          // Koerpertiefe (von der Wand nach innen, x)
+sw_y   = -5.1;         // Mitte des Schalters
+sw_z   = -64.5;
+sw_hebel = 5;          // Fensterbreite fuer den Hebel (Hebel + Schiebeweg)
+sw_pins  = 7;          // Schlitz fuer die 3 Beinchen in der Rueckwand
+kf_x0  = -in_w/2;                      // Wand innen
+kf_x1  = kf_x0 + sw_T + 0.3;           // Rueckseite des Schalters
+kf_y0  = sw_y - sw_L/2 - 0.25;         // Fuehrungen innen
+kf_y1  = sw_y + sw_L/2 + 0.25;
+kf_zs  = sw_z + sw_H/2 + 0.2;          // Anschlag (Richtung Krallen)
+kf_ze  = z_sf + 0.5;                   // offenes Ende (Sattel-Seite), Sattel haelt den Schalter
+
 /* [Servo-Halteplatte] */
 sh_t   = 2.5;          // Dicke der Halteplatte
 sh_x0  = -19.5;        // liegt genau auf den beiden Pfosten
@@ -212,8 +227,24 @@ module gehaeuse_internals() {
     // Pfosten mit Nuten fuer die Servolaschen
     zbox(-19.5, -10, -in_d/2-eps, y_s-sv_off-0.2, z_s-sv_W/2, -base_h+eps);
     zbox(-19.5, -10, y_s-sv_off+sv_L+0.2, in_d/2+eps, z_s-sv_W/2, -base_h+eps);
+    // Kaefig fuer den Schiebeschalter (von der Sattel-Seite einschieben)
+    schalter_kaefig();
     // Auflagen fuer den Elektroniktraeger
     for(sx=[-1,1], sy=[-1,1]) ledge(sx,sy);
+}
+
+module schalter_kaefig() {
+    for(y=[[kf_y0-2, kf_y0], [kf_y1, kf_y1+2]]) {
+        zbox(kf_x0-eps, kf_x1+2, y[0], y[1], kf_ze, kf_zs+1);                              // Fuehrungen
+        hull(){ zbox(kf_x0-eps, kf_x0+0.01, y[0], y[1], kf_zs+1-eps, kf_zs+1+kf_x1+2-kf_x0);  // 45-Grad-Stuetze zur Wand
+                zbox(kf_x0-eps, kf_x1+2, y[0], y[1], kf_zs+1-eps, kf_zs+1); }
+    }
+    difference(){
+        zbox(kf_x1, kf_x1+2, kf_y0-eps, kf_y1+eps, kf_ze, kf_zs+1);                            // Rueckwand
+        zbox(kf_x1-1, kf_x1+3, sw_y-sw_pins/2, sw_y+sw_pins/2, kf_ze-1, sw_z+1.5);              // Schlitz fuer die Beinchen
+    }
+    hull(){ zbox(kf_x0-eps, kf_x0+0.01, kf_y0-eps, kf_y1+eps, kf_zs, kf_zs+2.4);               // Anschlag, schraeg zur Wand
+            zbox(kf_x0-eps, kf_x0+2.4, kf_y0-eps, kf_y1+eps, kf_zs, kf_zs+0.01); }
 }
 
 module pin_cut() translate([pivot_R,0,pivot_z]) rotate([-90,0,0]) {
@@ -241,8 +272,9 @@ module gehaeuse() difference(){
     for(y=sh_ys) translate([sh_xs, y, z_s-sv_W/2-eps]) cylinder(d=core_d, h=9, $fn=20);
     // USB-C-Oeffnung fuer den XIAO (+x), 14 mm breit fuer dicke Stecker
     zbox(in_w/2-1, box_w/2+1, xiao_y-7, xiao_y+7, z_sf-1, -59.5);
-    // Schiebeschalter + Kabelausgang (-x)
-    zbox(-box_w/2-1, -in_w/2+1, -9.5, -0.7, -66.6, -62.4);
+    // Schiebeschalter: Fenster fuer den Hebel, zur Sattel-Seite offen (Schalter wird eingeschoben)
+    zbox(-box_w/2-1, -in_w/2+1, sw_y-sw_hebel/2, sw_y+sw_hebel/2, z_sf-1, sw_z+sw_H/2-0.3);
+    // Kabelausgang (-x)
     zbox(-box_w/2-1, -in_w/2+1, 14.5, 18, z_sf-1, -65);   // Kabelausgang Taster (Ecke weg von der Logo-Seite)
     // Schrauben Schuerze -> Sattel
     for(sx=[-1,1]) translate([sx*scr_x, 0, z_scr]) rotate([90,0,0]) cylinder(d=3.4, h=box_d+2, center=true, $fn=20);
@@ -319,6 +351,8 @@ module deck() difference(){
     }
     zbox(-31, -20, -in_d/2-1, -in_d/2+5, z_deck0-deck_t-1, z_deck0+1);   // Kabeldurchfuehrung
     zbox(-10, 0, in_d/2-4, in_d/2+1, z_deck0-deck_t-1, z_deck0+1);
+    // Aussparung fuer den Schalterkaefig
+    zbox(-in_w, kf_x1+2.6, kf_y0-2.6, kf_y1+2.6, z_deck0-deck_t-1, z_deck0+1);
     // Kerbe in der Rueckwand fuer das Antennenkabel
     zbox(xiao_x0-3, xiao_x0, xiao_y-2.5, xiao_y+2.5, z_deck0-deck_t-xiao_anschlag_h-1, z_deck0-deck_t+eps);
     // Schlitz unter dem XIAO fuer die Akkukabel (BAT-Pads auf der Rueckseite)
@@ -391,7 +425,9 @@ module elektronik_dummy() {
     color("Silver")      zbox(-9,27,-14.5,14.5, z_deck0, z_deck0+6);              // Akku (unter dem Traeger, neben der Servo-Halteplatte)
     color("#202024")     zbox(xiao_x0,xiao_x1,xiao_y-xiao_B/2,xiao_y+xiao_B/2, -62,-61); // Seeed XIAO ESP32-C5 auf 1 mm Klebeband
     color("LightGray")   zbox(xiao_x1-2.5,xiao_x1+1.3,xiao_y-4.5,xiao_y+4.5, -65.2,-62); // USB-C zur Wandoeffnung
-    color("Purple")      zbox(-30,6,-0.5,16.5, -62,-60);                          // Step-Up (Platz bis 36 x 17)
+    color("Purple")      zbox(-25,6,2,16.5, -62,-60);                             // Step-Up (optional, Platz bis 31 x 14)
+    color("#2B3038")     zbox(kf_x0, kf_x1-0.3, sw_y-sw_L/2, sw_y+sw_L/2, sw_z-sw_H/2, sw_z+sw_H/2);  // Schiebeschalter im Kaefig
+    color("LightGray")   zbox(kf_x0-3, kf_x0, sw_y-0.8, sw_y+0.8, sw_z-0.8, sw_z+0.8);            // Hebel
     color("#2B2F36")     translate([12,6,-64]) rotate([0,90,0]) cylinder(d=8, h=12, $fn=24); // Elko 470 uF
 }
 module rahmen_dummy() {
