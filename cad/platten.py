@@ -101,10 +101,11 @@ PLATTEN = {
         ("Kralle 3",         "kralle",   0,  79.6, 110.0),
         ("Kralle 4",         "kralle",   0, 119.4, 110.0),
         ("Sattel",           "sattel",   1, 150.6,   0.0),
+        ("Servo-Halteplatte", "servo_halter", 1, 101.0, 70.0),
     ],
 }
 FARBEN = {"gehaeuse": "SlateGray", "deck": "Tan", "koppel": "Crimson", "anschlag": "DimGray", "spule": "Orange",
-          "taster": "LightSlateGray", "kralle": "Tomato", "sattel": "DarkCyan"}
+          "taster": "LightSlateGray", "kralle": "Tomato", "sattel": "DarkCyan", "servo_halter": "Gold"}
 
 
 def vorschau(objs):

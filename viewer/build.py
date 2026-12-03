@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 here = os.path.dirname(os.path.abspath(__file__))
 scad = os.path.join(here, "..", "cad", "greifer.scad")
-names = ["sattel", "gehaeuse", "kralle", "spule", "koppel", "anschlag", "deck", "taster", "servo", "horn", "binder"]
+names = ["sattel", "gehaeuse", "kralle", "spule", "koppel", "anschlag", "deck", "taster", "servo", "horn", "binder", "halter"]
 tmp = tempfile.mkdtemp()
 
 def export(n):

@@ -60,7 +60,7 @@ Der **Sattel** sitzt außen auf der Rahmenspitze, über dem Kopfschutzband. Drei
 
 ### Druckdatei
 
-**`druck/ballgreifer_druckplatte.3mf`** enthält alle 11 Teile: Gehäuse, Sattel, 4 Krallen, Schieber, Koppelstange, Anschlagring, Elektronikträger und Tasterhalter.
+**`druck/ballgreifer_druckplatte.3mf`** enthält alle 12 Teile, mit der Servo-Halteplatte: Gehäuse, Sattel, 4 Krallen, Schieber, Koppelstange, Anschlagring, Elektronikträger, Tasterhalter und Servo-Halteplatte.
 
 Die Datei einfach im Slicer öffnen (Bambu Studio, PrusaSlicer, OrcaSlicer oder Cura). Die Teile liegen schon richtig gedreht auf der Platte, jedes ist ein eigenes Objekt mit Namen.
 
@@ -68,7 +68,7 @@ Die Datei einfach im Slicer öffnen (Bambu Studio, PrusaSlicer, OrcaSlicer oder 
 
 - **Platzbedarf:** 192 × 183 mm, das höchste Teil (Gehäuse) ist 81 mm hoch. Passt auf Druckbetten ab etwa 20 × 20 cm. Bei einem kleineren Bett (z. B. Bambu A1 mini, 18 × 18 cm) im Slicer „Anordnen“ drücken und die übrigen Teile auf eine zweite Platte schieben.
 - **Stützen:** keine. Die größten Brücken sind knapp 9 mm breit.
-- **Probe-Slice** (PrusaSlicer, Einstellungen wie unten, langsame Standard-Geschwindigkeiten): 164 g PLA, etwa 15 h. Auf schnellen Druckern geht es deutlich schneller.
+- **Probe-Slice** (PrusaSlicer, Einstellungen wie unten, langsame Standard-Geschwindigkeiten): 165 g PLA, etwa 15 h. Auf schnellen Druckern geht es deutlich schneller.
 - PrusaSlicer warnt beim **Schieber** vor „Floating bridge anchors“. Gemeint sind die Dächer über den vier Schlitzen, 8,7 mm breite Brücken, die an beiden Seiten aufliegen. Das druckt PLA sauber. Falls ein Dach doch etwas durchhängt und eine Krallennase klemmt: den Schlitz mit einer Nadelfeile nacharbeiten.
 
 ### Logo auf dem Gehäuse
@@ -110,6 +110,7 @@ Wenn du TPU hast, kannst du den Anschlagring daraus drucken, dann rutscht der Ba
 | Anschlagring | `stl/anschlag.stl` | 1 |
 | Elektronikträger | `stl/deck.stl` | 1 |
 | Tasterhalter | `stl/taster.stl` | 1 |
+| Servo-Halteplatte | `stl/servo_halter.stl` (auch einzeln: `druck/servo_halteplatte.3mf`) | 1 |
 
 Die einzelnen STL‑Dateien liegen ebenfalls schon in Drucklage. Alle Maße stehen als Parameter oben in `cad/greifer.scad` (kostenloses Programm OpenSCAD). Nach einer Änderung erzeugt `cad/export.sh` die STL‑Dateien und Bilder neu, danach `python3 cad/platten.py` die Druckdatei.
 
@@ -128,7 +129,7 @@ Preise sind Richtwerte aus dem Gedächtnis, bitte beim Bestellen prüfen (z. B. 
 | 7 | Drucktaster 12 × 12 mm mit Kappe | 1 | 1 |
 | 8 | Elko 470 µF, mind. 10 V | 1 | 0,50 |
 | 9 | Litze 2‑adrig, ca. 1 m (Tasterkabel) + dünne Schaltlitze | | 3 |
-| 10 | Schrauben: 4× M3×25, 4× M3×8, 2× M2×8 (am günstigsten als Sortiment M2/M3) | | 8 |
+| 10 | Schrauben: 4× M3×25, 4× M3×8, 2× M3×10, 2× M2×8 (am günstigsten als Sortiment M2/M3) | | 8 |
 | 11 | Kabelbinder 200 × 3,6 mm (Sattel) und 100 × 2,5 mm (Servo, Taster, Kabel) | je 10 | 3 |
 | 12 | Schrumpfschlauch Ø 6–8 mm (Fingerspitzen), Moosgummi 2 mm, doppelseitiges Klebeband | | 3 |
 | 13 | PLA‑Filament, ca. 165 g (eine 1‑kg‑Rolle reicht) | | 4 |
@@ -188,7 +189,7 @@ XIAO D1 ─► Taster ─► XIAO GND
 - **Laden:** Schalter auf **Ein** und USB-C einstecken. Beim XIAO leuchtet die Lade-LED.
 - Programm: `firmware/ballgrip_xiao_c5/ballgrip_xiao_c5.ino` (Arduino IDE, Board „XIAO_ESP32C5“, Paket „esp32“ von Espressif ab 3.3.1).
 - Die WLAN-Antenne wird nicht gebraucht. Abstecken oder ins Gehäuse legen.
-- **Platz:** Oben auf dem Träger sind 9 mm Höhe frei (Bauteile höchstens 8 mm). Der Akku unter dem Träger darf bis etwa 50 × 30 × 9 mm groß sein.
+- **Platz:** Oben auf dem Träger sind 9 mm Höhe frei (Bauteile höchstens 8 mm). Der Akku unter dem Träger liegt neben der Servo-Halteplatte und darf bis etwa 36 × 29 × 9 mm groß sein.
 
 ## 6. Zusammenbau
 
@@ -197,6 +198,7 @@ XIAO D1 ─► Taster ─► XIAO GND
 3. **Servo vorbereiten:** einschalten (fährt auf „offen“). Servohorn so aufstecken, dass es etwa 30° von der Waagerechten zum Schieber hin zeigt, festschrauben. Horn hinter dem genutzten Loch (ca. 5,5 mm von der Achse) abschneiden.
 4. **Antrieb vormontieren (außerhalb des Gehäuses):** Koppelstange mit je einer M2×8 an Servohorn und Schieber‑Lasche schrauben. Die Schrauben schneiden sich ihr Gewinde selbst, nur so fest, dass sich alles leicht dreht.
 5. Kabelbinder durch den Schlitz im Servobett fädeln. Dann Servo samt Schieber von oben einsetzen: Servolaschen in die Nuten, Schieber in die runde Tasche. Kabelbinder schließen.
+   **Servo-Halteplatte** quer über Servo und Laschen legen (Leiste nach unten zum Servo) und mit 2× M3×10 in die Pfosten schrauben. Sie drückt den Servo ins Bett, damit er sich beim Öffnen nicht heraushebelt.
 6. **Finger einsetzen:** jeden Finger von außen in seinen Schlitz schieben, bis die Nase im Schieber sitzt. M3×25 durch den seitlichen Kanal eindrehen. Nur anlegen, nicht festziehen, der Finger muss frei schwingen.
 7. Anschlagring unten aufkleben. Schrumpfschlauch auf die Fingerspitzen.
 8. Elektronikträger auf die vier Auflagen legen, Schalter in die Wandöffnung kleben, Tasterkabel durch die Kerbe führen, ein Stück Schaumstoff obenauf.
@@ -221,3 +223,12 @@ Im Modell ist zur Darstellung ein Wilson Clash 100 eingesetzt (24,5 mm Rahmen + 
 - **Passungen** (0,2–0,3 mm Spiel) hängen vom Drucker ab und müssen evtl. nachgestellt werden.
 - **Kabelbinder** können sich in den ersten Tagen etwas setzen. Nach dem ersten Benutzen nachziehen.
 - Die Fächer für die Platinen sind bewusst allgemein gehalten, weil die Modulgrößen je nach Händler abweichen.
+
+## Nachrüsten: Servo-Halteplatte bei schon gedrucktem Gehäuse
+
+Wer das Gehäuse schon ohne die Schraublöcher in den Pfosten gedruckt hat, muss es nicht neu drucken:
+1. Servo einsetzen, Halteplatte auflegen (Leiste nach unten).
+2. Die zwei Löcher der Platte als **Bohrschablone** nutzen: mit einem **2,5‑mm‑Bohrer** etwa 8 mm tief in die Pfosten bohren.
+3. Platte mit 2× M3×10 festschrauben. Die Schrauben schneiden sich ihr Gewinde selbst.
+
+Neu gedruckte Gehäuse (`druck/gehaeuse_mit_logo.3mf`, `druck/ballgreifer_druckplatte.3mf`) haben die Löcher schon.

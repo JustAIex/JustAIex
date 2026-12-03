@@ -279,6 +279,10 @@ p=part({id:'horn',pos:10,name:'Servohorn',kind:'kauf',qty:1,color:0xEDEDED,
   wo:'Auf der Servoachse. Liegt dem Servo bei.',wie:'Aufstecken, mit der kleinen Schraube sichern. Hinter dem genutzten Loch abschneiden.'});
 const horn=item(p,edged(p,geo('horn'),mat(p,p.color)),[0,0,75]); horn.position.set(K.lugX-1.6,K.ys,K.zs); p.items[0].base.copy(horn.position); anchor(p,horn,1.6,9,0);
 
+p=part({id:'shalter',pos:21,name:'Servo-Halteplatte',kind:'druck',qty:1,color:0xD9A520,
+  wo:'Quer über dem Servo, liegt auf den beiden Pfosten neben den Servolaschen.',wie:'2 Schrauben M3×10 in die Pfosten. Die Leiste unten drückt den Servo fest ins Bett.'});
+o=item(p,edged(p,geo('halter'),mat(p,p.color)),[0,0,55]); anchor(p,o,-14.75,4,-50.5);
+
 p=part({id:'pico',pos:11,name:'Seeed XIAO ESP32-C5',kind:'kauf',qty:1,color:0x202024,
   wo:'Oben auf dem Träger an der Wand mit den Öffnungen. USB-C zeigt in die untere Öffnung.',wie:'Doppelseitiges Klebeband. Lädt über USB-C auch den Akku.'});
 o=item(p,grp(box(p,mat(p,p.color),12.3,33.3,-18.8,-1.0,-61,-60),box(p,mat(p,0xB8BEC6),30.8,34.6,-14.4,-5.4,-64.2,-61),box(p,mat(p,0xC9A94A),12.6,14.6,-10.9,-8.9,-62,-61)),[0,0,30]); anchor(p,o,22,-10,-62);
@@ -522,8 +526,8 @@ const STEPS=[
   need:'Servo (9), Servohorn (10), Koppelstange (5), Schieber (4), 2× M2×8',
   text:'<p>Servo einschalten, damit er auf „offen“ steht. Horn aufstecken und festschrauben.</p><p>Koppelstange mit je einer M2×8 am Horn und an der Lasche des Schiebers befestigen. Alles muss sich leicht drehen. Das geht nur außerhalb des Gehäuses.</p>'},
  {t:'Antrieb ins Gehäuse setzen',show:['gehaeuse','servo','horn','koppel','spule'],focus:['servo','spule'],dir:V(1,.2,-.3),xray:true,off:same(['servo','horn','koppel','spule'],[0,0,-48]),frame:['gehaeuse','servo','spule'],
-  need:'Gehäuse (2), 1 Kabelbinder',
-  text:'<p>Kabelbinder durch den Schlitz im Servobett fädeln. Dann Servo und Schieber zusammen von oben einsetzen.</p><p>Die Servolaschen gleiten in die Nuten, der Schieber in die runde Tasche. Kabelbinder schließen.</p>'},
+  need:'Gehäuse (2), 1 Kabelbinder, Servo-Halteplatte (21), 2× M3×10',
+  text:'<p>Kabelbinder durch den Schlitz im Servobett fädeln. Dann Servo und Schieber zusammen von oben einsetzen.</p><p>Die Servolaschen gleiten in die Nuten, der Schieber in die runde Tasche. Kabelbinder schließen.</p><p>Dann die Servo-Halteplatte quer über Servo und Laschen legen und mit zwei Schrauben M3×10 in die Pfosten drehen. So kann der Servo nicht mehr herausrutschen.</p>'},
  {t:'Krallen einsetzen',show:['gehaeuse','servo','horn','koppel','spule','kralle','bolzen'],focus:['kralle','bolzen'],dir:V(.55,-.5,-.65),xray:true,loc:{kralle:.8,bolzen:1},
   need:'4 Krallen (3), 4 Gelenkschrauben M3×25 (17)',
   text:'<p>Jede Kralle von außen in ihren Schlitz schieben, bis die Nase im Schieber sitzt.</p><p>Gelenkschraube durch den seitlichen Kanal eindrehen. Nur anlegen: die Kralle muss frei schwingen.</p>'},
@@ -552,7 +556,9 @@ function applyTab(){
   if(S.tab==='bau'){ stopScn(); S.lift=0; S.carry=false; applyStep(); } else { order.forEach(p=>p.show=true); S.focus=null; style(); }
 }
 function applyStep(){
-  const st=STEPS[S.step]; S.sel=null; S.focus=st.focus; order.forEach(p=>p.show=st.show.indexOf(p.id)>=0);
+  const st=STEPS[S.step]; S.sel=null; S.focus=st.focus;
+  if(S.step>=2&&st.show.indexOf('servo')>=0&&st.show.indexOf('shalter')<0){ st.show.push('shalter'); if(S.step===2) st.focus.push('shalter'); }
+  order.forEach(p=>p.show=st.show.indexOf(p.id)>=0);
   if(st.xray!==undefined) S.xray=st.xray; $('#xray').checked=S.xray;
   S.E=0; $('#explode').value=0; move=null; S.theta=0; pose(); syncGrip(); style();
   const el=$('#pane-bau');

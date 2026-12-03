@@ -101,6 +101,13 @@ seat_d   = max(0, (frame_beam + bumper_extra - ch_top_w)/2) * ch_taper / ((ch_bo
 zcf      = zc_s + sqrt(pow(sad_R - seat_d, 2) - pow(sad_len/2, 2)) - sqrt(pow(tip_R, 2) - pow(sad_len/2, 2));
 frame_top_z = zcf + tip_R;
 
+/* [Servo-Halteplatte] */
+sh_t   = 2.5;          // Dicke der Halteplatte
+sh_x0  = -19.5;        // liegt genau auf den beiden Pfosten
+sh_x1  = -10;
+sh_xs  = (sh_x0 + sh_x1) / 2;
+sh_ys  = [-18.5, 18.8];  // Schrauben M3x10, dort sind die Pfosten massiv (neben den Laschen-Nuten)
+
 /* [Logo-Gravur auf der grossen Gehaeuseseite] */
 logo_on    = true;
 logo_tiefe = 1.0;      // 5 Schichten a 0,2 mm; Wand bleibt 1,4 mm
@@ -229,6 +236,8 @@ module gehaeuse() difference(){
          z_s-sv_W/2-1, z_s+sv_W/2);
     // Schlitz fuer Kabelbinder (haelt den Servo)
     zbox(-27, -23.5, y_s-sv_off-1, y_s-sv_off+sv_L+1, z_s+sv_W/2+2, z_s+sv_W/2+4);
+    // Kernloecher in den Pfosten fuer die Servo-Halteplatte (M3 direkt ins PLA)
+    for(y=sh_ys) translate([sh_xs, y, z_s-sv_W/2-eps]) cylinder(d=core_d, h=9, $fn=20);
     // USB-Ausschnitte (+x): Pico (Micro-USB) und Lademodul (USB-C)
     zbox(in_w/2-1, box_w/2+1, -15.7, -4.1, z_sf-1, -59.5);
     zbox(in_w/2-1, box_w/2+1,   5.6, 18.2, z_sf-1, -59.5);
@@ -260,6 +269,19 @@ module sattel() difference(){
     for(sy=[-1,1]) translate([0, sy*sad_w/2, z_sf-sad_h]) rotate([45,0,0]) cube([sad_len+2, 2.4, 2.4], center=true);
     // Kernloecher fuer die Sattelschrauben (M3 direkt ins PLA, keine Muttern)
     for(sx=[-1,1], sy=[-1,1]) translate([sx*scr_x, sy*sad_w/2, z_scr]) rotate([90,0,0]) cylinder(d=core_d, h=14, center=true, $fn=20);
+}
+
+// ---------------------------------------------------------------- Servo-Halteplatte
+// Bruecke quer ueber Servo und Laschen, liegt auf beiden Pfosten, 2 Schrauben M3x10
+module servo_halter() difference(){
+    hull() for(y=[-in_d/2+0.6, in_d/2-0.6]) translate([0, y, 0])
+        zbox(sh_x0+0.3, sh_x1-0.3, -0.6, 0.6, z_s-sv_W/2-sh_t, z_s-sv_W/2);
+    for(y=sh_ys) translate([sh_xs, y, z_s-sv_W/2-sh_t-1]) cylinder(d=3.4, h=sh_t+2, $fn=20);
+}
+// Druckleiste unter der Platte: 0,4 mm Uebermass, damit die Platte den Servo festklemmt
+module servo_halter_komplett() union(){
+    servo_halter();
+    zbox(sh_x0+1, sh_x1-1, y_s-sv_off+0.5, y_s-sv_off+sv_L-0.5, z_s-sv_W/2-eps, z_s-sv_W/2+0.4);
 }
 
 // ---------------------------------------------------------------- Kabelbinder (Darstellung)
@@ -317,7 +339,7 @@ module antrieb(theta) {
     }
 }
 module elektronik_dummy() {
-    color("Silver")      zbox(-18,18,-15,15, z_deck0, z_deck0+6);                 // Akku (unter dem Traeger)
+    color("Silver")      zbox(-9,27,-14.5,14.5, z_deck0, z_deck0+6);              // Akku (unter dem Traeger, neben der Servo-Halteplatte)
     color("#202024")     zbox(12.3,33.3,-18.8,-1.0, -61,-60);                     // Seeed XIAO ESP32-C5, 21 x 17,8
     color("LightGray")   zbox(30.8,34.6,-14.4,-5.4, -64.2,-61);                   // USB-C zur Wandoeffnung
     color("Purple")      zbox(-30,6,-0.5,16.5, -62,-60);                          // Step-Up (Platz bis 36 x 17)
@@ -344,6 +366,7 @@ module assembly(theta=0) {
     sec() elektronik_dummy();
     sec() rahmen_dummy();
     color("Ivory") sec() binder();
+    color("Gold") sec() servo_halter_komplett();
     if(show_ball) color("GreenYellow", section ? 0.35 : 0.9) sec() translate([0,0,zc]) sphere(r=ball_r, $fn=64);
 }
 
@@ -380,6 +403,8 @@ module check() {
     if(chk==10) intersection(){ gehaeuse(); binder(); }
     if(chk==11) intersection(){ sattel(); binder(); }
     if(chk==12) intersection(){ rahmen_dummy(); binder(); }
+    if(chk==13) intersection(){ servo_halter(); union(){ gehaeuse(); servo_dummy(); } }
+    if(chk==14) intersection(){ servo_halter(); union(){ horn_link(t); spule_at(t); elektronik_dummy(); deck(); } }
 }
 if(part=="check") check();
 
@@ -393,6 +418,8 @@ if(part=="kralle")   kralle_print();                                      // 4x 
 if(part=="spule")    translate([0,0,sp_h/2]) rotate([180,0,0]) spule();
 if(part=="anschlag") anschlag();
 if(part=="deck")     translate([0,0,-z_deck0+deck_t]) deck();
+if(part=="halter")   translate([0,0,-(z_s-sv_W/2-sh_t)]) servo_halter_komplett();   // flach aufs Druckbett, Leiste oben
+if(part=="v_halter") servo_halter_komplett();
 if(part=="koppel")   koppel();
 if(part=="taster")   translate([0,0,9]) rotate([180,0,0]) taster();   // flache Oberseite aufs Druckbett
 
