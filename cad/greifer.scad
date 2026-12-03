@@ -15,11 +15,13 @@ open_deg  = 0;      // 0 = geschlossen, 20 = offen
 show_ball = true;
 section   = false;  // Schnittansicht (nur assembly)
 
-/* [Schlaeger - nur fuer die Darstellung, der Sattel passt universell] */
-frame_beam    = 24.5;  // Rahmenhoehe senkrecht zur Saitenebene (Wilson Clash 100: 24,5)
-bumper_extra  = 2.5;   // Zugabe fuer Kopfschutzband (gesamt, beide Seiten)
-frame_depth   = 12;    // Rahmenbreite in der Saitenebene
-tip_R         = 105;   // Aussenradius des Rahmens an der Spitze (Schaetzwert)
+/* [Schlaeger: Yonex Percept 97] */
+// Herstellerangaben: Beam 21 mm (Kopf, Herz, Schaft), 97 sq in (626 cm2), 27 in, 16x19, isometrischer Kopf.
+// Kopf-Aussenmasse und Spitzenradius veroeffentlicht Yonex nicht: geschaetzt aus Flaeche und Kopfform.
+frame_beam    = 21;    // Rahmenhoehe senkrecht zur Saitenebene (Yonex: 21 mm)
+bumper_extra  = 2;     // Zugabe fuer Kopfschutzband (gesamt, beide Seiten), geschaetzt
+frame_depth   = 12;    // Rahmenbreite in der Saitenebene, geschaetzt
+tip_R         = 185;   // Aussenradius an der Spitze: isometrischer (eckiger) Kopf ist flach, geschaetzt
 
 /* [Ball] */
 ball_r = 33.5;         // Tennisball 65,4 - 68,6 mm Durchmesser
@@ -83,7 +85,7 @@ z_scr    = -75;        // Schrauben Schuerze -> Sattel
 scr_x    = 20;
 sad_len  = box_w;
 sad_w    = in_d - 0.3;
-sad_R    = 95;         // Kanalradius: etwas kruemmer als uebliche Schlaegerspitzen (100-130) -> liegt an beiden Enden auf
+sad_R    = 170;        // Kanalradius fuer die flache Yonex-Spitze: etwas kruemmer als die Spitze -> liegt an beiden Enden auf
 ch_top_w = 18;         // Kanalbreite oben  = schmalster Rahmen
 ch_bot_w = 31;         // Kanalbreite unten = breitester Rahmen mit Kopfschutzband
 ch_taper = 8;          // Hoehe der schraegen Kanalwaende, sie zentrieren den Rahmen

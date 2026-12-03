@@ -49,7 +49,7 @@ Der **Sattel** sitzt außen auf der Rahmenspitze, über dem Kopfschutzband. Drei
 
 ![Sattel mit Kabelbindern](bilder/08_sattel_kabelbinder.png)
 
-- **Passt universell:** Der Kanal im Sattel ist oben 18 mm und unten 31 mm breit, mit schrägen Wänden dazwischen. Jeder Rahmen in diesem Bereich (gemessen quer zur Saitenebene, mit Kopfschutzband) rutscht von selbst in die Mitte. Die Krümmung des Kanals ist etwas stärker als bei üblichen Schlägerspitzen, dadurch liegt der Sattel an beiden Enden auf und wackelt nicht.
+- **Passt universell:** Der Kanal im Sattel ist oben 18 mm und unten 31 mm breit, mit schrägen Wänden dazwischen. Jeder Rahmen in diesem Bereich (gemessen quer zur Saitenebene, mit Kopfschutzband) rutscht von selbst in die Mitte. Die Krümmung des Kanals (Radius 170 mm) ist auf die flache, isometrische Spitze des Yonex Percept 97 abgestimmt: etwas stärker gekrümmt als die Spitze, dadurch liegt der Sattel an beiden Enden auf und wackelt nicht.
 - **Kabelbinder:** 200 × 3,6 mm. Jeder läuft oben quer über den Sattel, an beiden Seiten in einer Nut hinunter und unter dem Rahmen zwischen zwei Längssaiten hindurch. Fest anziehen und den Verschluss unten an den Rahmen drehen. In den Seitennuten darf er nicht sitzen, dort schiebt sich später das Gehäuse drüber.
 - Einen Streifen **Moosgummi** (2 mm) in den Kanal kleben. Er gleicht Formabweichungen aus und verhindert Kratzer am Rahmen.
 - Das Gehäuse wird danach über den Sattel geschoben und mit 4 Schrauben M3×8 seitlich verschraubt. Sie drehen sich direkt ins PLA, Muttern brauchst du nicht. So lässt sich der Greifer abnehmen, ohne die Kabelbinder zu lösen.
@@ -211,16 +211,24 @@ XIAO D1 ─► Taster ─► XIAO GND
 10. Gehäuse über den Sattel schieben, 4× M3×8 seitlich in den Sattel drehen. Tasterhalter am Griff mit Kabelbindern befestigen, Kabel am Rahmen entlang mit Kabelbindern.
 11. **Einstellen:** in `main.py` `WINKEL_AUF` und `WINKEL_ZU` in 5°‑Schritten anpassen, bis der Greifer den Ball sicher hält. Wenn der Servo im geschlossenen Zustand brummt, `WINKEL_ZU` ein paar Grad zurücknehmen. Läuft er falsch herum, die beiden Werte tauschen.
 
-## 7. Passt mein Schläger?
+## 7. Schläger: Yonex Percept 97
 
-Der Sattel braucht keine genauen Maße mehr. Prüfe nur kurz:
+Das Modell ist auf den **Yonex Percept 97** abgestimmt.
 
-| Was | Passt bei |
-|---|---|
-| Rahmenhöhe an der Spitze, quer zur Saitenebene, **mit** Kopfschutzband | 18 bis 31 mm (übliche Schläger: 22 bis 28 mm) |
-| Lücke zwischen den Längssaiten an der Spitze | Kabelbinder 3,6 mm muss durchpassen, bei normaler Bespannung ist das so |
+| Maß | Wert | Quelle |
+|---|---|---|
+| Rahmenhöhe (Beam) | 21 mm, gleich an Kopf, Herz und Schaft | Herstellerangabe |
+| Schlagfläche | 97 sq in (626 cm²) | Herstellerangabe |
+| Länge | 27 in (68,6 cm) | Herstellerangabe |
+| Besaitung | 16 × 19 | Herstellerangabe |
+| Kopfform | isometrisch (eckiger, flache Spitze) | Herstellerangabe |
+| Kopfschutzband | ca. 2 mm (beidseitig zusammen) | geschätzt |
+| Kopf außen | ca. 268 × 330 mm | geschätzt aus Fläche und Form |
+| Krümmung der Spitze | Radius ca. 185 mm | geschätzt |
 
-Im Modell ist zur Darstellung ein Wilson Clash 100 eingesetzt (24,5 mm Rahmen + 2,5 mm Kopfschutzband).
+Yonex veröffentlicht die Außenmaße des Kopfes nicht. Der Sattelkanal hat deshalb **Radius 170 mm**, etwas stärker gekrümmt als die geschätzte Spitze. So liegt er an beiden Enden auf. Liegt der echte Radius irgendwo zwischen 150 und 260 mm, bleibt höchstens gut 1 mm Luft, die das Moosgummi ausgleicht. Der Kanal (oben 18, unten 31 mm) nimmt den 21‑mm‑Rahmen mit Band auf und zentriert ihn.
+
+**Genau messen, falls es noch kippelt:** Schläger flach auf ein Blatt Papier legen, die Außenkontur der Spitze nachzeichnen und ein Foto mit Lineal schicken. Daraus lässt sich der Radius genau bestimmen und `tip_R`/`sad_R` in `cad/greifer.scad` anpassen.
 
 ## 8. Offene Punkte dieses Entwurfs
 

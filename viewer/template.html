@@ -190,7 +190,11 @@ const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').m
 const K={pivotR:26,pivotZ:-11,arm:16,swing:20,spH:9.3,lugHole:4,linkL:22,ys:-5,hornR:5.5,lugX:2,R:105,zsf:-69};
 K.zs=K.pivotZ-K.spH/2-K.lugHole-K.linkL;
 const FRAMETOP=/*FRAMETOP*/-80.74;      // Rahmen-Aussenseite an der Spitze, aus greifer.scad
-const HOOP={a:133,b:168.5,d:12}; HOOP.zc=FRAMETOP-HOOP.b;
+// Yonex Percept 97: isometrischer Kopf als Superellipse (n=2,3), aussen ca. 268 x 330 mm, Rahmen 12 mm, Beam 21 mm
+const HOOP={a:134,b:165,d:12,n:2.3,beam:22.6}; HOOP.zc=FRAMETOP-HOOP.b;
+const se=(t,a,b)=>{ const c=Math.cos(t), s_=Math.sin(t), e=2/HOOP.n; return [a*Math.sign(s_)*Math.pow(Math.abs(s_),e), b*Math.sign(c)*Math.pow(Math.abs(c),e)]; };
+const seH=(x,a,b)=>b*Math.pow(Math.max(0,1-Math.pow(Math.abs(x)/a,HOOP.n)),1/HOOP.n);
+function sePath(path,a,b,rev){ const N=240; for(let i=0;i<=N;i++){ const t=(rev?-1:1)*i/N*Math.PI*2, q=se(t,a,b); if(i===0) path.moveTo(q[0],HOOP.zc+q[1]); else path.lineTo(q[0],HOOP.zc+q[1]); } }
 
 const D=/*MESHDATA*/{};
 function geo(name){
@@ -330,8 +334,8 @@ m=mat(p,p.color,{metalness:.6,roughness:.35});
 p=part({id:'kabel',pos:19,name:'Tasterkabel, 2-adrig',kind:'kauf',qty:1,color:0x30353D,
   wo:'Vom Gehäuse an der Rahmenseite entlang bis zum Taster.',wie:'Kabelbinder alle 10 bis 15 cm.'});
 (function(){ const pts=[V(-33,16.2,-67),V(-40,15.5,-70),V(-44,14,-82)];
-  for(let t=-0.36;t>-2.74;t-=0.14) pts.push(V((HOOP.a-6)*Math.sin(t),13.6,HOOP.zc+(HOOP.b-6)*Math.cos(t)));
-  pts.push(V(-34,13.6,-455),V(-16,13.6,-528),V(-19,8,-538),V(-19,-8,-543),V(-6,-15,-546),V(0,-15.5,-546));
+  for(let t=-0.36;t>-2.74;t-=0.14){ const q=se(t,HOOP.a-6,HOOP.b-6); pts.push(V(q[0],12.5,HOOP.zc+q[1])); }
+  pts.push(V(-34,12.5,-455),V(-16,12.5,-528),V(-19,8,-538),V(-19,-8,-543),V(-6,-15,-546),V(0,-15.5,-546));
   o=item(p,new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),160,1.4,8,false),mat(p,p.color)),[0,0,0]); anchor(p,o,-127,14,HOOP.zc); })();
 
 p=part({id:'binder',pos:20,name:'Kabelbinder 200 × 3,6',kind:'kauf',qty:3,color:0xEDE8DA,
@@ -341,9 +345,9 @@ o=item(p,edged(p,geo('binder'),mat(p,p.color)),[0,0,0]); anchor(p,o,28,20,-88);
 // Umgebung: Schlaeger, Saiten, Ball, Boden (ohne Positionsnummer)
 p=part({id:'schlaeger',name:'Schläger',color:0x5E6672});
 (function(){ m=mat(p,p.color,{flatShading:false,roughness:.6}); const sg=new THREE.Group();
-  const sh=new THREE.Shape(); sh.absellipse(0,HOOP.zc,HOOP.a,HOOP.b,0,Math.PI*2,false,0);
-  const ho=new THREE.Path(); ho.absellipse(0,HOOP.zc,HOOP.a-HOOP.d,HOOP.b-HOOP.d,0,Math.PI*2,true,0); sh.holes.push(ho);
-  const hoop=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:26.6,bevelEnabled:false,curveSegments:72}),m); hoop.rotation.x=Math.PI/2; hoop.position.y=13.3; sg.add(hoop);
+  const sh=new THREE.Shape(); sePath(sh,HOOP.a,HOOP.b,true);
+  const ho=new THREE.Path(); sePath(ho,HOOP.a-HOOP.d,HOOP.b-HOOP.d,false); sh.holes.push(ho);
+  const hoop=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:HOOP.beam,bevelEnabled:false,curveSegments:72}),m); hoop.rotation.x=Math.PI/2; hoop.position.y=HOOP.beam/2; sg.add(hoop);
   [-1,1].forEach(s=>{ const a=V(s*52,0,-391), b=V(s*11,0,-547), d=b.clone().sub(a);
     const bm=new THREE.Mesh(new THREE.BoxGeometry(12,22,d.length()),m); bm.position.copy(a.clone().add(b).multiplyScalar(.5)); bm.rotation.y=Math.atan2(d.x,d.z); sg.add(bm); });
   sg.add(box(p,m,-15,15,-11,11,-566,-543));
@@ -353,8 +357,8 @@ p=part({id:'schlaeger',name:'Schläger',color:0x5E6672});
 
 p=part({id:'saiten',name:'Saiten',color:0xD9C24A});
 (function(){ const sg=new THREE.Group(), v=[], ai=HOOP.a-HOOP.d, bi=HOOP.b-HOOP.d;
-  for(let i=0;i<16;i++){ const x=(i-7.5)*10.5, h=bi*Math.sqrt(1-x*x/(ai*ai)); v.push(x,0,HOOP.zc-h, x,0,HOOP.zc+h); }
-  for(let j=0;j<19;j++){ const z=HOOP.zc-118+j*13, w=ai*Math.sqrt(1-Math.pow((z-HOOP.zc)/bi,2)); v.push(-w,0,z, w,0,z); }
+  for(let i=0;i<16;i++){ const x=(i-7.5)*10.5, h=seH(x,ai,bi); v.push(x,0,HOOP.zc-h, x,0,HOOP.zc+h); }
+  for(let j=0;j<19;j++){ const z=HOOP.zc-117+j*13, w=seH(z-HOOP.zc,bi,ai); v.push(-w,0,z, w,0,z); }
   const lg=new THREE.BufferGeometry(); lg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
   const lm=new THREE.LineBasicMaterial({color:lin(p.color),transparent:true}); p.lines.push(lm); sg.add(new THREE.LineSegments(lg,lm));
   item(p,sg,[0,0,0]); })();
