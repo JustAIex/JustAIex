@@ -164,24 +164,31 @@ Pico GP14 (Pin 19) ─► Taster ─► Pico GND (Pin 18)
 
 ### Variante: Seeed XIAO ESP32-C5 statt Pico
 
-Der XIAO (21 × 17,5 mm) ersetzt den Pico. Alles andere bleibt gleich: Akku, Lademodul, Schalter, Step-Up, Elko, Servo, Taster.
+Der XIAO ESP32-C5 ist 21 × 17,8 mm groß und hat laut Seeed einen **eingebauten Akku-Lader** mit Schutzschaltung (Chip SGM40567). Das Lademodul TP4056 fällt damit weg: Der Akku wird über die USB-C-Buchse des XIAO geladen.
+
+![Anordnung auf dem Elektronikträger](bilder/10_elektronik_anordnung.png)
 
 ```
-Step-Up OUT+ (5 V) ─┬─► Servo rot
-                    ├─► XIAO 5V
+Akku + ─► Schiebeschalter ─┬─► XIAO BAT+  (Lötpads auf der Rückseite)
+                           └─► Step-Up IN+
+Akku − ────────────────────┬─► XIAO BAT−
+                           └─► Step-Up IN−
+
+Step-Up OUT+ (5 V) ─┬─► Servo rot          (NICHT an XIAO 5V!)
                     └─► Elko +
 Step-Up OUT− (GND) ─┬─► Servo braun
-                    ├─► XIAO GND
-                    └─► Elko −
+                    ├─► Elko −
+                    └─► XIAO GND
 
 XIAO D0 ─► Servo orange (Signal)
 XIAO D1 ─► Taster ─► XIAO GND
 ```
 
-- Programm: `firmware/ballgrip_xiao_c5/ballgrip_xiao_c5.ino` (Arduino IDE, Board „XIAO_ESP32C5“, Paket „esp32“ von Espressif ab Version 3.3.1).
-- Beim Programmieren über USB-C den Schiebeschalter auf **Aus**, sonst treffen USB-Strom und Step-Up-Strom aufeinander.
-- Den XIAO mit der USB-C-Buchse an die Wandöffnung legen, an der beim Pico die USB-Buchse saß.
-- Die kleine WLAN-Antenne wird nicht gebraucht. Sie kann abgesteckt oder ins Gehäuse gelegt werden.
+- **Step-Up nicht an den 5V-Pin des XIAO:** Der 5V-Pin hängt am Lader. Kämen dort 5 V vom Step-Up an, würde der Akku sich über den Step-Up selbst „laden“.
+- **Laden:** Schalter auf **Ein** und USB-C einstecken. Beim XIAO leuchtet die Lade-LED.
+- Programm: `firmware/ballgrip_xiao_c5/ballgrip_xiao_c5.ino` (Arduino IDE, Board „XIAO_ESP32C5“, Paket „esp32“ von Espressif ab 3.3.1).
+- Die WLAN-Antenne wird nicht gebraucht. Abstecken oder ins Gehäuse legen.
+- **Platz:** Oben auf dem Träger sind 9 mm Höhe frei (Bauteile höchstens 8 mm). Der Akku unter dem Träger darf bis etwa 50 × 30 × 9 mm groß sein.
 
 ## 6. Zusammenbau
 

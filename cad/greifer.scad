@@ -317,10 +317,11 @@ module antrieb(theta) {
     }
 }
 module elektronik_dummy() {
-    color("Silver")      zbox(-18,18,-15,15, z_deck0, z_deck0+6);                 // LiPo
-    color("ForestGreen") zbox(in_w/2-51.2,in_w/2-0.2,-20.4,0.6, -61.2,-60);       // Pico
-    color("DodgerBlue")  zbox(in_w/2-28.2,in_w/2-0.2,3.4,20.4, -61.2,-60);        // TP4056
-    color("Purple")      zbox(-32,-9,3.4,20.4, -61.2,-60);                        // Step-Up
+    color("Silver")      zbox(-18,18,-15,15, z_deck0, z_deck0+6);                 // Akku (unter dem Traeger)
+    color("#202024")     zbox(12.3,33.3,-18.8,-1.0, -61,-60);                     // Seeed XIAO ESP32-C5, 21 x 17,8
+    color("LightGray")   zbox(30.8,34.6,-14.4,-5.4, -64.2,-61);                   // USB-C zur Wandoeffnung
+    color("Purple")      zbox(-30,6,-0.5,16.5, -62,-60);                          // Step-Up (Platz bis 36 x 17)
+    color("#2B2F36")     translate([12,6,-64]) rotate([0,90,0]) cylinder(d=8, h=12, $fn=24); // Elko 470 uF
 }
 module rahmen_dummy() {
     color("DimGray") translate([0,0,zcf]) rotate([90,0,0]) linear_extrude(frame_beam+bumper_extra-0.4, center=true)

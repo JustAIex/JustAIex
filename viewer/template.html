@@ -159,7 +159,7 @@ h3{margin:4px 0 8px;font-family:var(--display);font-weight:600;font-size:23px;li
     <div class="pane" id="pane-funktion" hidden>
       <h3>So greift er den Ball</h3>
       <ol>
-        <li><b>Taster drücken.</b> Der Pico schickt dem Servo den neuen Winkel.</li>
+        <li><b>Taster drücken.</b> Der XIAO schickt dem Servo den neuen Winkel.</li>
         <li><b>Der Servo dreht das Horn</b> um etwa 60°.</li>
         <li><b>Die Koppelstange zieht den Schieber</b> 5,6 mm nach oben, zum Schläger hin.</li>
         <li><b>Der Schieber nimmt alle vier Krallen mit.</b> Jede Kralle hat innen eine Nase, die in einem Schlitz des Schiebers sitzt. Sie schwenkt 20° um ihre Gelenkschraube.</li>
@@ -279,18 +279,18 @@ p=part({id:'horn',pos:10,name:'Servohorn',kind:'kauf',qty:1,color:0xEDEDED,
   wo:'Auf der Servoachse. Liegt dem Servo bei.',wie:'Aufstecken, mit der kleinen Schraube sichern. Hinter dem genutzten Loch abschneiden.'});
 const horn=item(p,edged(p,geo('horn'),mat(p,p.color)),[0,0,75]); horn.position.set(K.lugX-1.6,K.ys,K.zs); p.items[0].base.copy(horn.position); anchor(p,horn,1.6,9,0);
 
-p=part({id:'pico',pos:11,name:'Raspberry Pi Pico',kind:'kauf',qty:1,color:0x2E9E4F,
-  wo:'Oben auf dem Elektronikträger. Micro-USB zeigt zur Schmalseite mit den zwei Ausschnitten.',wie:'Doppelseitiges Klebeband.'});
-m=mat(p,p.color);
-o=item(p,grp(box(p,m,-17.6,33.4,-20.4,0.6,-61.2,-60),box(p,mat(p,0xB8BEC6),28.4,34.4,-13.7,-6.1,-63.9,-61.2),box(p,mat(p,0x22262B),4,11,-13.5,-6.5,-62.1,-61.2)),[0,0,30]); anchor(p,o,8,-10,-62);
+p=part({id:'pico',pos:11,name:'Seeed XIAO ESP32-C5',kind:'kauf',qty:1,color:0x202024,
+  wo:'Oben auf dem Träger an der Wand mit den Öffnungen. USB-C zeigt in die untere Öffnung.',wie:'Doppelseitiges Klebeband. Lädt über USB-C auch den Akku.'});
+o=item(p,grp(box(p,mat(p,p.color),12.3,33.3,-18.8,-1.0,-61,-60),box(p,mat(p,0xB8BEC6),30.8,34.6,-14.4,-5.4,-64.2,-61),box(p,mat(p,0xC9A94A),12.6,14.6,-10.9,-8.9,-62,-61)),[0,0,30]); anchor(p,o,22,-10,-62);
 
-p=part({id:'lader',pos:12,name:'Lademodul TP4056 (USB-C)',kind:'kauf',qty:1,color:0x3D8BE0,
-  wo:'Auf dem Elektronikträger neben dem Pico. USB-C zeigt zur selben Schmalseite.',wie:'Doppelseitiges Klebeband.'});
-o=item(p,grp(box(p,mat(p,p.color),5.4,33.4,3.4,20.4,-61.2,-60),box(p,mat(p,0xB8BEC6),27,34.4,7.4,16.4,-64.4,-61.2)),[0,0,30]); anchor(p,o,19,12,-62);
+p=part({id:'lader',pos:12,name:'Elko 470 µF',kind:'kauf',qty:1,color:0x2B2F36,
+  wo:'Liegend auf dem Träger neben dem XIAO.',wie:'Angelötet an 5 V und GND vom Step-Up. Streifen = Minus.'});
+o=new THREE.Mesh(new THREE.CylinderGeometry(4,4,12,24),mat(p,p.color)); o.rotation.z=Math.PI/2; o.position.set(18,6,-64);
+item(p,grp(o),[0,0,30]); anchor(p,o,0,0,0);
 
 p=part({id:'stepup',pos:13,name:'Step-Up-Wandler 5 V',kind:'kauf',qty:1,color:0x8B4FC4,
-  wo:'Auf dem Elektronikträger hinter dem Lademodul.',wie:'Doppelseitiges Klebeband.'});
-o=item(p,grp(box(p,mat(p,p.color),-30,-10,4,19,-61.2,-60),box(p,mat(p,0x4A4F57),-24,-17,8,15,-64.4,-61.2)),[0,0,30]); anchor(p,o,-20,12,-62);
+  wo:'Auf dem Träger über dem Servo, Platz bis 36 × 17 mm.',wie:'Doppelseitiges Klebeband.'});
+o=item(p,grp(box(p,mat(p,p.color),-30,6,-0.5,16.5,-62,-60),box(p,mat(p,0x4A4F57),-16,-8,4,12,-64.4,-62)),[0,0,30]); anchor(p,o,-12,8,-63);
 
 p=part({id:'lipo',pos:14,name:'LiPo-Akku 3,7 V',kind:'kauf',qty:1,color:0xAEB6C0,
   wo:'Unter dem Elektronikträger, direkt über dem Servo.',wie:'Mit Klebeband an die Unterseite des Trägers.'});
@@ -516,8 +516,8 @@ const same=(ids,v)=>{ const o={}; ids.forEach(i=>o[i]=v); return o; };
 const INHALT=['gehaeuse','kralle','spule','koppel','anschlag','deck','servo','horn','pico','lader','stepup','lipo','schalter','bolzen'];
 const STEPS=[
  {t:'Elektronik auf den Träger',show:['deck','pico','lader','stepup','lipo'],focus:['pico','lader','stepup','lipo'],dir:V(.5,.6,-.65),off:Object.assign(same(['pico','lader','stepup'],[0,0,-12]),{lipo:[0,0,12]}),
-  need:'Elektronikträger (7), Pico (11), Lademodul (12), Step-Up (13), Akku (14)',
-  text:'<p>Zuerst alles nach Schaltplan verlöten und das Programm auf den Pico spielen.</p><p>Pico, Lademodul und Step-Up kommen auf die Oberseite des Trägers. Beide USB-Buchsen zeigen zur selben Schmalseite. Der Akku klebt auf der Unterseite.</p>'},
+  need:'Elektronikträger (7), XIAO (11), Elko (12), Step-Up (13), Akku (14)',
+  text:'<p>Zuerst alles nach Schaltplan verlöten und das Programm auf den XIAO spielen.</p><p>XIAO, Step-Up und Elko kommen auf die Oberseite des Trägers. Die USB-C-Buchse des XIAO zeigt zur Wand mit den Öffnungen. Der Akku klebt auf der Unterseite.</p>'},
  {t:'Antrieb vormontieren',show:['servo','horn','koppel','spule'],focus:['horn','koppel','spule'],dir:V(1,.15,-.35),
   need:'Servo (9), Servohorn (10), Koppelstange (5), Schieber (4), 2× M2×8',
   text:'<p>Servo einschalten, damit er auf „offen“ steht. Horn aufstecken und festschrauben.</p><p>Koppelstange mit je einer M2×8 am Horn und an der Lasche des Schiebers befestigen. Alles muss sich leicht drehen. Das geht nur außerhalb des Gehäuses.</p>'},
