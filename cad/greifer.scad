@@ -344,6 +344,11 @@ module taster() difference(){
         zbox(-kh_len/2, kh_len/2, -kh_w/2, kh_w/2, griff_R*0.35, kh_base);                    // Sattel
         for(sy=[-1,1]) zbox(-kh_len/2, kh_len/2, sy*kh_innen/2, sy*kh_w/2, kh_base-eps, kh_top); // Seitenwaende
         zbox(-kh_len/2, kh_len/2, -kh_w/2, kh_w/2, kh_top-knopf_platte, kh_top);              // Platte
+        // 45-Grad-Schraegen innen am Sattel: kuerzere Bruecke beim Druck, Taster (bis 16 mm breit) bleibt frei
+        for(sy=[-1,1]) hull(){
+            zbox(-kh_len/2, kh_len/2, sy*kh_innen/2, sy*(kh_innen/2-5), kh_base-eps, kh_base);
+            zbox(-kh_len/2, kh_len/2, sy*kh_innen/2, sy*(kh_innen/2-0.01), kh_base, kh_base+5);
+        }
     }
     rotate([0,90,0]) cylinder(r=griff_R, h=kh_len+2, center=true, $fn=120);                    // liegt auf dem Griff
     translate([0,0,kh_top-knopf_platte-1]) cylinder(d=knopf_d+0.4, h=knopf_platte+2, $fn=96);  // Loch fuer den Taster

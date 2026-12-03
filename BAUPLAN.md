@@ -257,4 +257,4 @@ Für den runden **Metall-Einbautaster mit RGB-Ring**. Ein kleiner Turm sitzt obe
 - **Lochgröße:** Das Loch ist für **16 mm** gemacht, die häufigste Größe. Mit `druck/lochprobe_taster.3mf` (16 / 19 / 22 mm) prüfen, welches Loch passt; bei 19 oder 22 mm `knopf_d` in `cad/greifer.scad` ändern.
 - **Platz darunter:** 32 mm für Gehäuse, Mutter und Lötfahnen des Tasters. Ist dein Taster länger, `knopf_L` erhöhen.
 - **Griff:** Der Sattel hat Radius 17,8 mm und passt auf übliche Griffgrößen (ca. 32 bis 36 mm über Eck).
-- **Druck:** Platte nach unten aufs Bett, ohne Stützen. Die Decke über dem Innenraum ist eine 26‑mm‑Brücke, das schafft PLA.
+- **Druck:** Platte nach unten aufs Bett, ohne Stützen. Zwei 45°-Schrägen innen verkürzen die Brücke über dem Innenraum.
