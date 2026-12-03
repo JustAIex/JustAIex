@@ -480,7 +480,7 @@ if(part=="passprobe") difference(){
     }
 }
 if(part=="koppel")   koppel();
-if(part=="taster")   translate([0,0,kh_top]) rotate([180,0,0]) taster();   // Platte aufs Druckbett
+if(part=="taster")   translate([0,0,kh_top]) rotate([180,0,0]) taster();   // Platte aufs Druckbett (Bruecke innen 16 mm)
 if(part=="lochprobe") lochprobe();
 
 // ---------------------------------------------------------------- Teile in Einbaulage fuer die 3D-Ansicht (viewer/build.py)
