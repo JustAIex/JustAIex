@@ -49,7 +49,8 @@ Der **Sattel** sitzt außen auf der Rahmenspitze, über dem Kopfschutzband. Drei
 
 ![Sattel mit Kabelbindern](bilder/08_sattel_kabelbinder.png)
 
-- **Passt universell:** Der Kanal im Sattel ist oben 18 mm und unten 31 mm breit, mit schrägen Wänden dazwischen. Jeder Rahmen in diesem Bereich (gemessen quer zur Saitenebene, mit Kopfschutzband) rutscht von selbst in die Mitte. Die Krümmung des Kanals (Radius 170 mm) ist auf die flache, isometrische Spitze des Yonex Percept 97 abgestimmt: etwas stärker gekrümmt als die Spitze, dadurch liegt der Sattel an beiden Enden auf und wackelt nicht.
+- **Enger Kanal:** Der Kanal ist **23 mm** breit (21‑mm‑Rahmen des Percept 97 plus Kopfschutzband), mit geraden Wänden. Der Rahmen sitzt ohne Spiel. Die **Seitenwände reichen nur 6 mm** am Rahmen herunter (der Rahmen ist ca. 12 mm tief), damit die Kabelbinder darunter um den Rahmen greifen und den Sattel festziehen.
+- **Passprobe:** `druck/passprobe_rahmenbreite.3mf` hat vier kurze Kanalstücke mit 22,5 / 23 / 23,5 / 24 mm (1 bis 4 Punkte auf der Unterseite). Auf den Rahmen stecken: Die Breite, die stramm, aber ohne Gewalt passt, als `ch_w` in `cad/greifer.scad` eintragen. Die Krümmung des Kanals (Radius 170 mm) ist auf die flache, isometrische Spitze des Yonex Percept 97 abgestimmt: etwas stärker gekrümmt als die Spitze, dadurch liegt der Sattel an beiden Enden auf und wackelt nicht.
 - **Kabelbinder:** 200 × 3,6 mm. Jeder läuft oben quer über den Sattel, an beiden Seiten in einer Nut hinunter und unter dem Rahmen zwischen zwei Längssaiten hindurch. Fest anziehen und den Verschluss unten an den Rahmen drehen. In den Seitennuten darf er nicht sitzen, dort schiebt sich später das Gehäuse drüber.
 - Einen Streifen **Moosgummi** (2 mm) in den Kanal kleben. Er gleicht Formabweichungen aus und verhindert Kratzer am Rahmen.
 - Das Gehäuse wird danach über den Sattel geschoben und mit 4 Schrauben M3×8 seitlich verschraubt. Sie drehen sich direkt ins PLA, Muttern brauchst du nicht. So lässt sich der Greifer abnehmen, ohne die Kabelbinder zu lösen.
@@ -226,7 +227,7 @@ Das Modell ist auf den **Yonex Percept 97** abgestimmt.
 | Kopf außen | ca. 268 × 330 mm | geschätzt aus Fläche und Form |
 | Krümmung der Spitze | Radius ca. 185 mm | geschätzt |
 
-Yonex veröffentlicht die Außenmaße des Kopfes nicht. Der Sattelkanal hat deshalb **Radius 170 mm**, etwas stärker gekrümmt als die geschätzte Spitze. So liegt er an beiden Enden auf. Liegt der echte Radius irgendwo zwischen 150 und 260 mm, bleibt höchstens gut 1 mm Luft, die das Moosgummi ausgleicht. Der Kanal (oben 18, unten 31 mm) nimmt den 21‑mm‑Rahmen mit Band auf und zentriert ihn.
+Yonex veröffentlicht die Außenmaße des Kopfes nicht. Der Sattelkanal hat deshalb **Radius 170 mm**, etwas stärker gekrümmt als die geschätzte Spitze. So liegt er an beiden Enden auf. Liegt der echte Radius irgendwo zwischen 150 und 260 mm, bleibt höchstens gut 1 mm Luft, die das Moosgummi ausgleicht. Der Kanal ist 23 mm breit, die Seitenwände reichen 6 mm herunter.
 
 **Genau messen, falls es noch kippelt:** Schläger flach auf ein Blatt Papier legen, die Außenkontur der Spitze nachzeichnen und ein Foto mit Lineal schicken. Daraus lässt sich der Radius genau bestimmen und `tip_R`/`sad_R` in `cad/greifer.scad` anpassen.
 

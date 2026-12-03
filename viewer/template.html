@@ -237,7 +237,7 @@ const HZ=130; // Explosionsweg des Gehaeuses
 let p,g,m,o;
 
 p=part({id:'sattel',pos:1,name:'Sattel',kind:'druck',qty:1,color:0x2E8C83,
-  wo:'Außen auf der Rahmenspitze, über dem Kopfschutzband. Der schräge Kanal zentriert Rahmen von 18 bis 31 mm Höhe.',wie:'Drei Kabelbinder (20) in den Nuten ziehen ihn auf den Rahmen.'});
+  wo:'Außen auf der Rahmenspitze, über dem Kopfschutzband. Kanal 23 mm breit, ohne Spiel; Seitenwände 6 mm lang.',wie:'Drei Kabelbinder (20) in den Nuten ziehen ihn auf den Rahmen.'});
 o=item(p,edged(p,geo('sattel'),mat(p,p.color)),[0,0,0]); anchor(p,o,-30,-21,-82);
 
 p=part({id:'gehaeuse',pos:2,name:'Gehäuse mit Greiferbasis',kind:'druck',qty:1,color:0x8794A6,
@@ -543,7 +543,7 @@ const STEPS=[
   text:'<p>Servostecker anschließen. Träger auf die vier Auflagen legen, Akku nach unten.</p><p>Schalter in die Wandöffnung kleben. Das Tasterkabel läuft durch die Kerbe daneben nach außen.</p>'},
  {t:'Sattel mit Kabelbindern befestigen',show:['schlaeger','saiten','sattel','binder'],focus:['sattel','binder'],dir:V(.5,.25,-.82),frame:['sattel'],pad:2.6,
   need:'Sattel (1), 3 Kabelbinder 200 × 3,6 mm (20), Moosgummi',
-  text:'<p>Einen Streifen Moosgummi in den Kanal kleben. Sattel auf die Rahmenspitze setzen. Der Kanal ist oben schmal und unten breit, dadurch zentriert sich der Rahmen von selbst.</p><p>Drei Kabelbinder durch die Nuten legen: oben quer, an den Seiten hinunter und unter dem Rahmen zwischen den Saiten hindurch. Fest anziehen. Den Verschluss unten an den Rahmen drehen, nicht in die Seitennut.</p>'},
+  text:'<p>Einen Streifen Moosgummi in den Kanal kleben. Sattel auf die Rahmenspitze drücken. Der Kanal ist so breit wie der Rahmen, er sitzt ohne Spiel.</p><p>Drei Kabelbinder durch die Nuten legen: oben quer, an den Seiten hinunter und unter dem Rahmen zwischen den Saiten hindurch. Fest anziehen. Den Verschluss unten an den Rahmen drehen, nicht in die Seitennut.</p>'},
  {t:'Gehäuse aufstecken',show:ALL.filter(i=>['halter','taster','kabel','ball','boden'].indexOf(i)<0),focus:['gehaeuse','sschraube'],dir:V(.62,.22,-.78),frame:GRIP,off:same(INHALT,[0,0,42]),loc:{sschraube:.8},
   need:'4 Sattelschrauben M3×8 (18)',
   text:'<p>Gehäuse von unten über den Sattel schieben, bis die Stirnwände anliegen.</p><p>Vier Schrauben seitlich durch die Schürzen in den Sattel drehen, sie schneiden sich ihr Gewinde selbst. So lässt sich der Greifer abnehmen, ohne die Kabelbinder zu lösen.</p>'},

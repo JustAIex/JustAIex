@@ -86,9 +86,8 @@ scr_x    = 20;
 sad_len  = box_w;
 sad_w    = in_d - 0.3;
 sad_R    = 170;        // Kanalradius fuer die flache Yonex-Spitze: etwas kruemmer als die Spitze -> liegt an beiden Enden auf
-ch_top_w = 18;         // Kanalbreite oben  = schmalster Rahmen
-ch_bot_w = 31;         // Kanalbreite unten = breitester Rahmen mit Kopfschutzband
-ch_taper = 8;          // Hoehe der schraegen Kanalwaende, sie zentrieren den Rahmen
+ch_w     = 23;         // Kanalbreite = Rahmen 21 mm + Kopfschutzband: Rahmen sitzt ohne Spiel (mit passprobe pruefen)
+wall_d   = 6;          // Seitenwaende reichen 6 mm am Rahmen herunter (Rahmen ca. 12 mm): Kabelbinder greifen darunter
 sad_t0   = 5;          // Materialstaerke ueber dem Kanal in der Mitte
 sad_h    = 24;         // Gesamthoehe des Sattels
 tie_x    = [-28, 0, 28]; // Kabelbinder-Positionen
@@ -99,8 +98,8 @@ tie_t    = 1.3;        // Kabelbinder-Dicke (nur Darstellung)
 core_d   = 2.8;        // Kernloch fuer M3-Schrauben direkt ins PLA
 // Lage des Rahmens im Kanal: dort, wo die Kanalbreite der Rahmenhoehe entspricht, Auflage an den Sattelenden
 zc_s     = z_sf - sad_t0 - sad_R;
-seat_d   = max(0, (frame_beam + bumper_extra - ch_top_w)/2) * ch_taper / ((ch_bot_w - ch_top_w)/2);
-zcf      = zc_s + sqrt(pow(sad_R - seat_d, 2) - pow(sad_len/2, 2)) - sqrt(pow(tip_R, 2) - pow(sad_len/2, 2));
+r_bot    = sad_R - wall_d;                                         // Unterkante der Seitenwaende (folgt der Kruemmung)
+zcf      = zc_s + sqrt(pow(sad_R, 2) - pow(sad_len/2, 2)) - sqrt(pow(tip_R, 2) - pow(sad_len/2, 2));
 frame_top_z = zcf + tip_R;
 
 /* [Servo-Halteplatte] */
@@ -255,19 +254,25 @@ module logo_cut() multmatrix([[-1,0,0,0],[0,0,-1,-box_d/2+logo_tiefe],[0,-1,0,lo
 
 // ---------------------------------------------------------------- Sattel
 // Kanalquerschnitt (r = Abstand vom Kruemmungsmittelpunkt, h = quer zur Saitenebene)
-module kanal_2d() polygon([[sad_R, -ch_top_w/2], [sad_R-ch_taper, -ch_bot_w/2], [sad_R-60, -ch_bot_w/2],
-                           [sad_R-60, ch_bot_w/2], [sad_R-ch_taper, ch_bot_w/2], [sad_R, ch_top_w/2]]);
+// Querschnitte (r = Abstand vom Kruemmungsmittelpunkt, h = quer zur Saitenebene)
+module kanal_2d() let(c=ch_w/2) polygon([[sad_R, -c], [r_bot+1.2, -c], [r_bot-0.2, -c-1.4], [r_bot-20, -c-1.4],
+                                          [r_bot-20, c+1.4], [r_bot-0.2, c+1.4], [r_bot+1.2, c], [sad_R, c]]);
+module koerper_2d() polygon([[r_bot, -sad_w/2+1.5], [r_bot+1.5, -sad_w/2], [sad_R+40, -sad_w/2],
+                             [sad_R+40, sad_w/2], [r_bot+1.5, sad_w/2], [r_bot, sad_w/2-1.5]]);
+module bogen(angle=60) translate([0,0,zc_s]) rotate([90,0,0]) rotate([0,0,90-angle/2]) rotate_extrude(angle=angle, $fn=360) children();
 module sattel() difference(){
-    zbox(-sad_len/2, sad_len/2, -sad_w/2, sad_w/2, z_sf-sad_h, z_sf);
-    // Rahmenkanal: oben 18 mm, unten 31 mm breit -> zentriert jeden Rahmen dazwischen
-    translate([0,0,zc_s]) rotate([90,0,0]) rotate([0,0,60]) rotate_extrude(angle=60, $fn=360) kanal_2d();
+    // Koerper: oben flach (Gehaeuse sitzt drauf), unten der Spitze folgend, Aussenkanten gefast
+    intersection(){
+        zbox(-sad_len/2, sad_len/2, -sad_w/2, sad_w/2, z_sf-sad_h, z_sf);
+        bogen() koerper_2d();
+    }
+    // Rahmenkanal: gerade Waende, so breit wie der Rahmen, unten kleine Einfuehrschraege
+    bogen() kanal_2d();
     // Kabelbinder-Nuten: oben quer, an beiden Seiten hinunter
     for(x=tie_x) {
         zbox(x-tie_w/2, x+tie_w/2, -sad_w, sad_w, z_sf-tie_top, z_sf+1);
         for(sy=[-1,1]) zbox(x-tie_w/2, x+tie_w/2, sy*(sad_w/2-tie_d), sy*(sad_w/2+1), z_sf-sad_h-1, z_sf+1);
     }
-    // Fasen unten aussen, damit die Kabelbinder nicht scheuern
-    for(sy=[-1,1]) translate([0, sy*sad_w/2, z_sf-sad_h]) rotate([45,0,0]) cube([sad_len+2, 2.4, 2.4], center=true);
     // Kernloecher fuer die Sattelschrauben (M3 direkt ins PLA, keine Muttern)
     for(sx=[-1,1], sy=[-1,1]) translate([sx*scr_x, sy*sad_w/2, z_scr]) rotate([90,0,0]) cylinder(d=core_d, h=14, center=true, $fn=20);
 }
@@ -289,7 +294,7 @@ module servo_halter_komplett() union(){
 module binder() for(x=tie_x) {
     yo = sad_w/2 - tie_d + 0.15 + tie_t/2;                      // Mitte des Binders in der Seitennut
     zt = z_sf - tie_top + tie_t/2 + 0.05;                       // oben in der Quernut
-    zb = z_sf - sad_h - tie_t/2 - 0.4;                          // unter der Sattel-Unterkante
+    zb = zc_s + sqrt(pow(r_bot, 2) - x*x) - tie_t/2 - 0.4;      // unter der Unterkante der Seitenwand
     zi = zcf + sqrt(pow(tip_R - frame_depth, 2) - pow(abs(x)+2.5, 2)) - 0.4 - tie_t/2;   // unter der Rahmen-Innenseite
     hw = (frame_beam + bumper_extra)/2;
     pts = [[-yo, zt], [yo, zt], [yo, zb], [yo-1.5, min(zb, zi)], [hw, min(zb, zi)], [-hw, min(zb, zi)], [-yo+1.5, min(zb, zi)], [-yo, zb], [-yo, zt]];
@@ -438,6 +443,16 @@ if(part=="anschlag") anschlag();
 if(part=="deck")     translate([0,0,z_deck0]) rotate([180,0,0]) deck();   // Anschlaege nach oben
 if(part=="halter")   translate([0,0,-(z_s-sv_W/2-sh_t)]) servo_halter_komplett();   // flach aufs Druckbett, Leiste oben
 if(part=="v_halter") servo_halter_komplett();
+// Passprobe: vier kurze Kanalstuecke 22,5 / 23 / 23,5 / 24 mm, Punkte zeigen die Nummer (1 bis 4)
+probe_w = [22.5, 23, 23.5, 24];
+function probe_x(i) = i == 0 ? 0 : probe_x(i-1) + probe_w[i-1] + 3;
+if(part=="passprobe") difference(){
+    cube([probe_x(4) + 3, 10, wall_d + 3]);
+    for(i=[0:3]) {
+        translate([3 + probe_x(i), -1, 3]) cube([probe_w[i], 12, wall_d + 1]);
+        for(k=[0:i]) translate([3 + probe_x(i) + probe_w[i]/2 + (k - i/2)*3, 5, -0.01]) cylinder(d=1.6, h=0.8, $fn=16);
+    }
+}
 if(part=="koppel")   koppel();
 if(part=="taster")   translate([0,0,9]) rotate([180,0,0]) taster();   // flache Oberseite aufs Druckbett
 
