@@ -326,12 +326,33 @@ module deck() difference(){
 }
 
 // ---------------------------------------------------------------- Tasterhalter (am Griff)
+// Knopfhalter am Griff fuer einen runden Metall-Einbautaster (mit RGB-Ring)
+// Lokale Koordinaten: Griffachse = x, Griffmitte = Ursprung, Knopf zeigt nach +z
+/* [Knopfhalter] */
+knopf_d     = 16;      // Einbaudurchmesser (Gewinde) des Tasters: 16, 19 oder 22 mm, mit lochprobe pruefen
+knopf_L     = 32;      // Platz unter der Platte fuer Gehaeuse, Mutter und Loetfahnen
+knopf_platte = 3;      // Plattendicke (Taster wird mit seiner Mutter von unten festgezogen)
+griff_R     = 17.8;    // Griff: Yonex-Griffgroesse 2 ca. 33-36 mm ueber Eck, Sattelradius mit Luft
+kh_len      = 30;      // Laenge entlang des Griffs
+kh_innen    = max(26, knopf_d + 10);  // Innenbreite (Platz fuer die Mutter)
+kh_w        = kh_innen + 8;
+kh_base     = griff_R + 5;            // Oberkante des Sattels
+kh_top      = kh_base + knopf_L + knopf_platte;
+
 module taster() difference(){
-    translate([-11,-10,0]) cube([22,20,9]);
-    translate([0,0,-14+3]) rotate([0,90,0]) cylinder(r=14, h=30, center=true, $fn=96);  // liegt auf Griff/Herz
-    translate([-6.3,-6.3,5.2]) cube([12.6,12.6,5]);                                     // Taster 12x12
-    translate([-12,-2,5.2]) cube([8,4,5]);                                              // Kabel
-    for(sx=[-1,1]) translate([sx*8.6-1.6,-11,2.8]) cube([3.2,22,1.6]);                  // Kabelbinder
+    union(){
+        zbox(-kh_len/2, kh_len/2, -kh_w/2, kh_w/2, griff_R*0.35, kh_base);                    // Sattel
+        for(sy=[-1,1]) zbox(-kh_len/2, kh_len/2, sy*kh_innen/2, sy*kh_w/2, kh_base-eps, kh_top); // Seitenwaende
+        zbox(-kh_len/2, kh_len/2, -kh_w/2, kh_w/2, kh_top-knopf_platte, kh_top);              // Platte
+    }
+    rotate([0,90,0]) cylinder(r=griff_R, h=kh_len+2, center=true, $fn=120);                    // liegt auf dem Griff
+    translate([0,0,kh_top-knopf_platte-1]) cylinder(d=knopf_d+0.4, h=knopf_platte+2, $fn=96);  // Loch fuer den Taster
+    for(sx=[-1,1]) zbox(sx*9-2.6, sx*9+2.6, -kh_w, kh_w, griff_R+1, griff_R+3.2);               // Tunnel fuer 2 Kabelbinder
+}
+// Lochprobe: drei Loecher 16 / 19 / 22 mm
+module lochprobe() difference(){
+    zbox(0, 84, 0, 30, 0, knopf_platte);
+    for(i=[0:2]) translate([14 + i*28, 15, -1]) cylinder(d=[16,19,22][i]+0.4, h=knopf_platte+2, $fn=96);
 }
 
 // ---------------------------------------------------------------- Dummies fuer die Montageansicht
@@ -454,7 +475,8 @@ if(part=="passprobe") difference(){
     }
 }
 if(part=="koppel")   koppel();
-if(part=="taster")   translate([0,0,9]) rotate([180,0,0]) taster();   // flache Oberseite aufs Druckbett
+if(part=="taster")   translate([0,0,kh_top]) rotate([180,0,0]) taster();   // Platte aufs Druckbett
+if(part=="lochprobe") lochprobe();
 
 // ---------------------------------------------------------------- Teile in Einbaulage fuer die 3D-Ansicht (viewer/build.py)
 if(part=="v_sattel")   sattel();

@@ -61,7 +61,7 @@ Der **Sattel** sitzt außen auf der Rahmenspitze, über dem Kopfschutzband. Drei
 
 ### Druckdatei
 
-**`druck/ballgreifer_druckplatte.3mf`** enthält alle 12 Teile, mit der Servo-Halteplatte: Gehäuse, Sattel, 4 Krallen, Schieber, Koppelstange, Anschlagring, Elektronikträger, Tasterhalter und Servo-Halteplatte.
+**`druck/ballgreifer_druckplatte.3mf`** enthält alle 12 Teile, mit der Servo-Halteplatte: Gehäuse, Sattel, 4 Krallen, Schieber, Koppelstange, Anschlagring, Elektronikträger, Knopfhalter und Servo-Halteplatte.
 
 Die Datei einfach im Slicer öffnen (Bambu Studio, PrusaSlicer, OrcaSlicer oder Cura). Die Teile liegen schon richtig gedreht auf der Platte, jedes ist ein eigenes Objekt mit Namen.
 
@@ -110,7 +110,7 @@ Wenn du TPU hast, kannst du den Anschlagring daraus drucken, dann rutscht der Ba
 | Koppelstange | `stl/koppel.stl` | 1 |
 | Anschlagring | `stl/anschlag.stl` | 1 |
 | Elektronikträger | `stl/deck.stl` | 1 |
-| Tasterhalter | `stl/taster.stl` | 1 |
+| Knopfhalter am Griff | `stl/taster.stl` (auch einzeln: `druck/knopfhalter_griff.3mf`) | 1 |
 | Servo-Halteplatte | `stl/servo_halter.stl` (auch einzeln: `druck/servo_halteplatte.3mf`) | 1 |
 
 Die einzelnen STL‑Dateien liegen ebenfalls schon in Drucklage. Alle Maße stehen als Parameter oben in `cad/greifer.scad` (kostenloses Programm OpenSCAD). Nach einer Änderung erzeugt `cad/export.sh` die STL‑Dateien und Bilder neu, danach `python3 cad/platten.py` die Druckdatei.
@@ -127,7 +127,7 @@ Preise sind Richtwerte aus dem Gedächtnis, bitte beim Bestellen prüfen (z. B. 
 | 4 | Lademodul **TP4056 mit USB‑C und Schutzschaltung** | 1 | 2 |
 | 5 | **5‑V‑Step‑Up‑Wandler**, Festspannung, mind. 1 A (z. B. Pololu U3V12F5) | 1 | 5 |
 | 6 | Mini‑Schiebeschalter (Typ SS12D00) | 1 | 1 |
-| 7 | Drucktaster 12 × 12 mm mit Kappe | 1 | 1 |
+| 7 | Metall-Einbautaster rund, 16 mm, Schließer (vorhanden; mit RGB-Ring) | 1 | – |
 | 8 | Elko 470 µF, mind. 10 V | 1 | 0,50 |
 | 9 | Litze 2‑adrig, ca. 1 m (Tasterkabel) + dünne Schaltlitze | | 3 |
 | 10 | Schrauben: 4× M3×25, 4× M3×8, 2× M3×10, 2× M2×8 (am günstigsten als Sortiment M2/M3) | | 8 |
@@ -246,3 +246,15 @@ Wer das Gehäuse schon ohne die Schraublöcher in den Pfosten gedruckt hat, muss
 3. Platte mit 2× M3×10 festschrauben. Die Schrauben schneiden sich ihr Gewinde selbst.
 
 Neu gedruckte Gehäuse (`druck/gehaeuse_mit_logo.3mf`, `druck/ballgreifer_druckplatte.3mf`) haben die Löcher schon.
+
+## Knopfhalter am Griff
+
+Für den runden **Metall-Einbautaster mit RGB-Ring**. Ein kleiner Turm sitzt oben auf dem Griff und wird mit **2 Kabelbindern** (durch die Tunnel im Sattel) festgezogen. Der Taster steckt von oben im Loch und wird von unten mit seiner Mutter festgedreht. Vorne und hinten ist der Turm offen: dort kommst du an die Mutter und an die Lötfahnen.
+
+![Knopfhalter](bilder/13_knopfhalter.png)
+
+- **Anschluss:** Die zwei **goldenen Fahnen an der Seite** sind der Schalter: eine an **D1**, die andere an **GND** vom XIAO. Die Stifte **C, R, G, B** gehören zum Leuchtring und bleiben frei. (Den Ring kann man später anschließen, wenn seine Spannung bekannt ist; viele dieser Taster haben 12‑V‑LEDs.)
+- **Lochgröße:** Das Loch ist für **16 mm** gemacht, die häufigste Größe. Mit `druck/lochprobe_taster.3mf` (16 / 19 / 22 mm) prüfen, welches Loch passt; bei 19 oder 22 mm `knopf_d` in `cad/greifer.scad` ändern.
+- **Platz darunter:** 32 mm für Gehäuse, Mutter und Lötfahnen des Tasters. Ist dein Taster länger, `knopf_L` erhöhen.
+- **Griff:** Der Sattel hat Radius 17,8 mm und passt auf übliche Griffgrößen (ca. 32 bis 36 mm über Eck).
+- **Druck:** Platte nach unten aufs Bett, ohne Stützen. Die Decke über dem Innenraum ist eine 26‑mm‑Brücke, das schafft PLA.

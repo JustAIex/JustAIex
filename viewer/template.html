@@ -267,13 +267,14 @@ p=part({id:'deck',pos:7,name:'Elektronikträger',kind:'druck',qty:1,color:0xC9A7
   wo:'Liegt im Gehäuse auf vier Auflagen, über dem Servo.',wie:'Einlegen, ein Stück Schaumstoff obenauf. Der Sattel hält ihn unten.'});
 const deck=item(p,edged(p,geo('deck'),mat(p,p.color)),[0,0,30]); anchor(p,deck,-27,-20,-59);
 
-p=part({id:'halter',pos:8,name:'Tasterhalter',kind:'druck',qty:1,color:0x8794A6,
-  wo:'Am Schaft direkt über dem Griff.',wie:'2 Kabelbinder um den Schaft.'});
-const halter=new THREE.Group(); halter.matrixAutoUpdate=false;
-const HB=new THREE.Matrix4().makeBasis(V(0,0,-1),V(1,0,0),V(0,-1,0)); // Halter liegt auf der Schaftseite
+p=part({id:'halter',pos:8,name:'Knopfhalter am Griff',kind:'druck',qty:1,color:0x8794A6,
+  wo:'Auf dem Griff, nahe am oberen Ende, damit der Daumen den Knopf erreicht.',wie:'2 Kabelbinder durch die Tunnel im Sattel und um den Griff.'});
+const KH={top:57.8,d:16};   // aus greifer.scad: Oberkante der Platte, Einbaudurchmesser
+const halter=new THREE.Group();
+const HB=new THREE.Matrix4().makeBasis(V(0,0,1),V(1,0,0),V(0,1,0)); // Griffachse = lokale x, Knopf zeigt nach +y
 const hInner=new THREE.Group(); hInner.applyMatrix4(HB); hInner.add(edged(p,geo('taster'),mat(p,p.color)));
-halter.matrixAutoUpdate=true; halter.add(hInner); halter.position.set(0,-8,-556);
-item(p,halter,[0,0,0]); anchor(p,hInner,0,10,4);
+halter.add(hInner); halter.position.set(0,0,-612);
+item(p,halter,[0,0,0]); anchor(p,hInner,0,-17,40);
 
 p=part({id:'servo',pos:9,name:'Servo MG90S',kind:'kauf',qty:1,color:0x2F62C9,
   wo:'Im Servobett des Gehäuses, die Achse zeigt zur Mitte.',wie:'Die beiden Laschen gleiten in Nuten. Ein Kabelbinder durch den Schlitz im Bett hält ihn.'});
@@ -308,11 +309,13 @@ p=part({id:'schalter',pos:15,name:'Schiebeschalter',kind:'kauf',qty:1,color:0x2B
   wo:'In der Wandöffnung der Schmalseite ohne USB-Ausschnitte.',wie:'Einkleben. Schaltet den Akku ein und aus.'});
 o=item(p,grp(box(p,mat(p,p.color),-34.6,-29.6,-9.4,-0.8,-66.4,-62.6),box(p,mat(p,0xD9DDE2),-38.2,-34.6,-6.6,-4.2,-65.6,-63.4)),[0,0,HZ],[-22,0,0]); anchor(p,o,-38,-5,-64.5);
 
-p=part({id:'taster',pos:16,name:'Taster 12 × 12',kind:'kauf',qty:1,color:0xD23B3B,
-  wo:'Im Tasterhalter am Schaft.',wie:'Einstecken. Zwei Adern laufen am Rahmen entlang zum Gehäuse.'});
+p=part({id:'taster',pos:16,name:'Metall-Taster mit RGB-Ring',kind:'kauf',qty:1,color:0xC3C8CF,
+  wo:'Oben im Knopfhalter am Griff.',wie:'Von oben durchs Loch stecken, von unten mit der Mutter festziehen. Die goldenen Fahnen an D1 und GND.'});
 const tInner=new THREE.Group(); tInner.applyMatrix4(HB);
-tInner.add(box(p,mat(p,0x22262B),-6,6,-6,6,5.2,8.8)); o=new THREE.Mesh(new THREE.CylinderGeometry(4.6,4.6,3.6,24),mat(p,p.color)); o.rotation.x=Math.PI/2; o.position.set(0,0,10.6); tInner.add(o);
-const tOut=new THREE.Group(); tOut.add(tInner); tOut.position.copy(halter.position); item(p,tOut,[0,0,0],[0,-28,0]); anchor(p,tInner,0,0,13);
+const cyl=(r,h,z,c)=>{ const m_=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,40),c); m_.rotation.x=Math.PI/2; m_.position.set(0,0,z+h/2); tInner.add(m_); };
+const steel=mat(p,p.color,{metalness:.6,roughness:.35});
+cyl(KH.d/2+2,1.6,KH.top,steel); cyl(6.2,1.2,KH.top+1.6,mat(p,0xD23B3B)); cyl(KH.d/2-0.3,24,KH.top-3-24,mat(p,0x8A8F96)); cyl(11,3,KH.top-6,steel);
+const tOut=new THREE.Group(); tOut.add(tInner); tOut.position.copy(halter.position); item(p,tOut,[0,0,0],[0,40,0]); anchor(p,tInner,0,0,KH.top+3);
 
 p=part({id:'bolzen',pos:17,name:'Gelenkschraube M3×25',kind:'kauf',qty:4,color:0xC3C8CF,
   wo:'Quer durch jede Kralle, von der Seite durch den Kanal in der Greiferbasis.',wie:'Dreht sich ins Kunststoff-Gewinde. Nur anlegen.'});
@@ -335,7 +338,7 @@ p=part({id:'kabel',pos:19,name:'Tasterkabel, 2-adrig',kind:'kauf',qty:1,color:0x
   wo:'Vom Gehäuse an der Rahmenseite entlang bis zum Taster.',wie:'Kabelbinder alle 10 bis 15 cm.'});
 (function(){ const pts=[V(-33,16.2,-67),V(-40,15.5,-70),V(-44,14,-82)];
   for(let t=-0.36;t>-2.74;t-=0.14){ const q=se(t,HOOP.a-6,HOOP.b-6); pts.push(V(q[0],12.5,HOOP.zc+q[1])); }
-  pts.push(V(-34,12.5,-455),V(-16,12.5,-528),V(-19,8,-538),V(-19,-8,-543),V(-6,-15,-546),V(0,-15.5,-546));
+  pts.push(V(-34,12.5,-455),V(-16,12.5,-528),V(-9,16,-560),V(-3,22,-588),V(0,26,-597));
   o=item(p,new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),160,1.4,8,false),mat(p,p.color)),[0,0,0]); anchor(p,o,-127,14,HOOP.zc); })();
 
 p=part({id:'binder',pos:20,name:'Kabelbinder 200 × 3,6',kind:'kauf',qty:3,color:0xEDE8DA,
@@ -548,8 +551,8 @@ const STEPS=[
   need:'4 Sattelschrauben M3×8 (18)',
   text:'<p>Gehäuse von unten über den Sattel schieben, bis die Stirnwände anliegen.</p><p>Vier Schrauben seitlich durch die Schürzen in den Sattel drehen, sie schneiden sich ihr Gewinde selbst. So lässt sich der Greifer abnehmen, ohne die Kabelbinder zu lösen.</p>'},
  {t:'Taster an den Griff',show:ALL.filter(i=>['ball','boden'].indexOf(i)<0),focus:['halter','taster','kabel'],dir:V(.5,.02,-.86),frame:['schlaeger','kralle'],loc:{taster:.6},
-  need:'Tasterhalter (8), Taster (16), Kabel (19), Kabelbinder',
-  text:'<p>Halter mit zwei Kabelbindern am Schaft über dem Griff befestigen, Taster einstecken.</p><p>Das Kabel läuft an der Rahmenseite entlang zum Gehäuse. Alle 10 bis 15 cm ein Kabelbinder.</p>'},
+  need:'Knopfhalter (8), Metall-Taster (16), Kabel (19), 2 Kabelbinder',
+  text:'<p>Knopfhalter oben auf den Griff setzen und mit zwei Kabelbindern durch die Tunnel im Sattel festziehen.</p><p>Taster von oben durch das Loch stecken und von unten mit seiner Mutter festdrehen. Die zwei goldenen Fahnen an das Kabel löten. Das Kabel läuft am Rahmen entlang zum Gehäuse, alle 10 bis 15 cm ein Kabelbinder.</p>'},
  {t:'Einstellen und testen',show:ALL,focus:null,dir:V(.62,.22,-.78),frame:GRIP.concat(['boden']),play:true,
   need:'Micro-USB-Kabel, Tennisball',
   text:'<p>Schläger auf den Ball drücken, bis er am Anschlagring anliegt. Taster drücken: der Greifer schließt.</p><p>Hält er den Ball nicht fest, im Programm den Wert für „zu“ in 5°-Schritten erhöhen. Brummt der Servo, ein paar Grad zurück.</p>'}
