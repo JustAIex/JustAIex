@@ -395,14 +395,15 @@ module ks_lasche(y) hull(){ translate([0,y]) circle(r=4.6, $fn=32); translate([0
 module ks_haelfte(oben) difference(){
     union(){
         translate([0,0,ks_g]) linear_extrude(kh_top-ks_g) ks_umriss();
-        for(y=ks_ys) translate([0,0,ks_g]) linear_extrude(ks_lt) ks_lasche(y);
+        for(y=ks_ys) translate([0,0,ks_g]) linear_extrude(kh_top-ks_g) ks_lasche(y);   // Ohren ueber die ganze Hoehe
     }
     schaft_kanal();
     translate([0,ks_yp,-1]) cylinder(d=knopf_mutter, h=ks_z1+1, $fn=96);                                 // Topf innen
     translate([0,ks_yp,ks_z1-1]) cylinder(d=oben ? knopf_d+0.4 : 14, h=knopf_platte+2, $fn=96);         // Knopfloch / Kabelloch
     for(y=ks_ys) {
-        translate([0,y,-1]) cylinder(d=3.4, h=ks_lt+3, $fn=20);                                          // Schraube M3
-        if(!oben) translate([0,y,ks_g+ks_lt-2.4]) cylinder(d=6.6, h=3, $fn=6);                           // Mutter M3 versenkt
+        translate([0,y,-1]) cylinder(d=3.4, h=kh_top+2, $fn=20);                                         // Schraube M3
+        if(oben)  translate([0,y,ks_g+ks_lt]) cylinder(d=6.4, h=kh_top, $fn=32);                        // Schacht fuer den Schraubenkopf
+        else      translate([0,y,ks_g+1.6]) cylinder(d=6.6, h=kh_top, $fn=6);                           // Sechskantschacht fuer die Mutter
     }
 }
 module knopfschelle_oben()  ks_haelfte(true);
@@ -537,8 +538,8 @@ if(part=="passprobe") difference(){
     }
 }
 if(part=="koppel")   koppel();
-if(part=="taster")   translate([0,0,-ks_g]) knopfschelle_oben();   // Fuge aufs Druckbett (Laschen liegen flach)
-if(part=="knopf_unten") translate([0,0,-ks_g]) rotate([180,0,0]) knopfschelle_unten(); // Fuge aufs Druckbett, Muttern oben
+if(part=="taster")   translate([0,0,kh_top]) rotate([180,0,0]) knopfschelle_oben();   // Aussenflaeche aufs Bett: keine Bruecken
+if(part=="knopf_unten") translate([0,0,kh_top]) knopfschelle_unten();                  // Aussenflaeche aufs Bett
 if(part=="lochprobe") lochprobe();
 
 // ---------------------------------------------------------------- Teile in Einbaulage fuer die 3D-Ansicht (viewer/build.py)

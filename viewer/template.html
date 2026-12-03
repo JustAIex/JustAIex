@@ -268,7 +268,7 @@ p=part({id:'deck',pos:7,name:'Elektronikträger',kind:'druck',qty:1,color:0xC9A7
 const deck=item(p,edged(p,geo('deck'),mat(p,p.color)),[0,0,30]); anchor(p,deck,-27,-20,-59);
 
 p=part({id:'halter',pos:8,name:'Knopfschelle (2 Teile)',kind:'druck',qty:1,color:0x8794A6,
-  wo:'Um den Schaft direkt über dem Griff. Der Taster sitzt im Topf neben dem Schaft, oben bündig.',wie:'Zwei gleich geformte Hälften um den Schaft, seitlich je eine Lasche mit Schraube M3×10 und Mutter.'});
+  wo:'Um den Schaft direkt über dem Griff. Der Taster sitzt im Topf neben dem Schaft, oben bündig.',wie:'Zwei gleich geformte Hälften um den Schaft, seitlich je ein Ohr mit versenkter Schraube M3×10 und Mutter.'});
 const KH={top:13,d:16,y:26.3};   // aus greifer.scad: Oberkante, Gewinde, Lage des Tasters neben dem Schaft
 const halter=new THREE.Group();
 const HB=new THREE.Matrix4().makeBasis(V(0,0,1),V(1,0,0),V(0,1,0)); // Griffachse = lokale x, Knopf zeigt nach +y
@@ -552,7 +552,7 @@ const STEPS=[
   text:'<p>Gehäuse von unten über den Sattel schieben, bis die Stirnwände anliegen.</p><p>Vier Schrauben seitlich durch die Schürzen in den Sattel drehen, sie schneiden sich ihr Gewinde selbst. So lässt sich der Greifer abnehmen, ohne die Kabelbinder zu lösen.</p>'},
  {t:'Knopf am Schaft',show:ALL.filter(i=>['ball','boden'].indexOf(i)<0),focus:['halter','taster','kabel'],dir:V(.5,.02,-.86),frame:['schlaeger','kralle'],loc:{taster:.6},
   need:'Knopfschelle oben und unten (8), Metall-Taster (16), Kabel (19), 2× M3×10 mit Muttern',
-  text:'<p>Taster von oben in den Topf des Oberteils stecken und von unten mit seiner Mutter festdrehen. Die zwei goldenen Fahnen ans Kabel löten.</p><p>Beide Hälften um den Schaft direkt über dem Griff legen, Muttern in die Sechskant-Vertiefungen der unteren Hälfte. An beiden Laschen eine Schraube M3×10 durch, gleichmäßig anziehen. Das Kabel läuft durch das Loch in der unteren Hälfte und am Rahmen entlang zum Gehäuse.</p>'},
+  text:'<p>Taster von oben in den Topf des Oberteils stecken und von unten mit seiner Mutter festdrehen. Die zwei goldenen Fahnen ans Kabel löten.</p><p>Beide Hälften um den Schaft direkt über dem Griff legen, Muttern von unten in die Sechskantschächte. In beide Ohren eine Schraube M3×10, gleichmäßig anziehen. Das Kabel läuft durch das Loch in der unteren Hälfte und am Rahmen entlang zum Gehäuse.</p>'},
  {t:'Einstellen und testen',show:ALL,focus:null,dir:V(.62,.22,-.78),frame:GRIP.concat(['boden']),play:true,
   need:'Micro-USB-Kabel, Tennisball',
   text:'<p>Schläger auf den Ball drücken, bis er am Anschlagring anliegt. Taster drücken: der Greifer schließt.</p><p>Hält er den Ball nicht fest, im Programm den Wert für „zu“ in 5°-Schritten erhöhen. Brummt der Servo, ein paar Grad zurück.</p>'}

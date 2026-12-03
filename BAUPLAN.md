@@ -253,15 +253,15 @@ Für den runden **Metall-Taster mit RGB-Ring** (vom Foto mit 1‑Euro‑Münze v
 
 Eine **zweiteilige Schelle um den Schaft** direkt über dem Griff („Viereckteil“). **Beide Hälften haben denselben Umriss**: eine Kappe über dem Schaft und daneben ein runder Topf für den Taster, geteilt in der Mitte. Der Knopf schaut oben bündig heraus, nur 2,5 mm über der Schaftfläche. Die obere Hälfte hat das Knopfloch, die untere an derselben Stelle ein Loch für Lötfahnen und Kabel.
 
-Seitlich hat jede Hälfte eine **kurze Lasche**. Die Laschen treffen sich in der Mitte und werden auf beiden Seiten mit einer **kleinen Schraube M3×10 und Mutter** zusammengezogen. Zwischen den Hälften bleiben 1,5 mm Fuge, damit die Schelle beim Anziehen klemmt.
+Seitlich hat jede Hälfte ein rundes **Ohr**. Die Ohren treffen sich in der Mitte und werden auf beiden Seiten mit einer **kleinen Schraube M3×10 und Mutter** zusammengezogen: der Schraubenkopf versenkt sich von oben in einem Schacht, die Mutter steckt unten in einem Sechskantschacht. Zwischen den Hälften bleiben 1,5 mm Fuge, damit die Schelle beim Anziehen klemmt.
 
 ![Knopfschelle](bilder/13_knopfhalter.png)
 
 1. Taster von oben in die obere Hälfte stecken, von unten mit seiner Mutter festdrehen. Kabel an die **zwei goldenen Fahnen** löten (eine an D1, eine an GND vom XIAO). C, R, G, B bleiben frei.
-2. Beide Hälften um den Schaft legen, zwei **M3‑Muttern** in die Sechskant-Vertiefungen der unteren Hälfte.
-3. An beiden Laschen eine **Schraube M3×10** von oben durch, gleichmäßig anziehen.
+2. Zwei **M3‑Muttern** von unten in die Sechskantschächte der unteren Hälfte schieben, bis sie anstoßen. Beide Hälften um den Schaft legen.
+3. In beide Ohren von oben eine **Schraube M3×10** stecken und gleichmäßig anziehen.
 4. Das Kabel läuft durch das Loch in der unteren Hälfte heraus und am Rahmen entlang zum Gehäuse.
-5. Druck: beide Hälften mit der **Fuge nach unten** aufs Bett, so liegen sie auch in der Datei. Die Decke über dem Schaftkanal ist eine Brücke von gut 2 cm, das schafft PLA.
+5. Druck: beide Hälften mit der **großen Außenfläche nach unten** aufs Bett, so liegen sie auch in der Datei. Keine Stützen, keine Brücken.
 
 **Maße zum Nachprüfen:** Der Schaft ist mit **26 × 21 mm** (Breite in der Saitenebene × Dicke) angenommen; Yonex gibt nur die 21 mm Dicke an. Bitte die Breite an der Stelle messen. Weicht sie ab, `schaft_w` in `cad/greifer.scad` ändern. Wackelt die Schelle trotz angezogener Schrauben, ein Stück Gummi oder Moosgummi unterlegen.
 
