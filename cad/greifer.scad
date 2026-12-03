@@ -366,19 +366,20 @@ module deck() difference(){
 /* [Knopfschelle] */
 knopf_d      = 16;     // Gewinde des Tasters (vom Foto mit 1-Euro-Muenze: ca. 16 mm)
 knopf_mutter = 22;     // Innendurchmesser des Topfs: Platz fuer Mutter und Rand (ca. 22 mm)
-knopf_platte = 2.5;    // Wand ueber Schaft und Topf, Taster wird mit seiner Mutter von unten festgezogen
+knopf_platte = 2;      // Wand ueber Schaft und Topf, Taster wird mit seiner Mutter von unten festgezogen
 schaft_w     = 26;     // Schaftbreite in der Saitenebene (geschaetzt, bitte messen)
 schaft_h     = 21;     // Schaftdicke quer zur Saitenebene (Yonex: 21 mm)
 schaft_r     = 5;      // Eckenradius des Schafts
-ks_L   = knopf_mutter + 2*2.5;      // Laenge entlang des Schafts (= Topfdurchmesser)
-ks_t   = 2.5;                       // Wandstaerke
-ks_g   = 0.75;                      // halbe Fuge: zwischen den Haelften bleiben 1,5 mm, die Schrauben ziehen die Schelle fest
+ks_t   = 2;                         // Wandstaerke
+ks_L   = knopf_mutter + 2*ks_t;     // Laenge entlang des Schafts (= Topfdurchmesser)
+ks_g   = 0.5;                       // halbe Fuge: zwischen den Haelften bleibt 1 mm, die Schrauben ziehen die Schelle fest
 ks_y1  = schaft_w/2 + 0.3;          // Innenkante Schaftkanal
-ks_yp  = ks_y1 + 2 + knopf_mutter/2;   // Mitte des Tasters
+ks_yp  = ks_y1 + 1.5 + knopf_mutter/2; // Mitte des Tasters
 ks_rp  = knopf_mutter/2 + ks_t;        // Aussenradius Topf
 ks_z0  = -schaft_h/2;  ks_z1 = schaft_h/2;
-ks_lt  = 4;                          // Dicke einer Lasche
-ks_ys  = [-(ks_y1 + ks_t + 4.6), ks_yp + ks_rp + 4.6];   // Schrauben M3x10: je eine Lasche pro Seite
+ks_lt  = 2.6;                        // Dicke einer Lasche an der Fuge
+ks_lr  = 3.2;                        // Laschenradius (M2)
+ks_ys  = [-(ks_y1 + ks_t + ks_lr), ks_yp + ks_rp + ks_lr - 0.6];   // Schrauben M2x8 (wie Koppelstange): je eine Lasche pro Seite
 kh_top = ks_z1 + knopf_platte;      // Oberkante (fuer die 3D-Ansicht)
 
 module schaft_2d(extra=0) offset(r=schaft_r+extra) square([schaft_w-2*schaft_r, schaft_h-2*schaft_r], center=true);
@@ -389,21 +390,26 @@ module ks_umriss() offset(r=2, $fn=24) offset(delta=-2) hull(){
     translate([-ks_L/2, -(ks_y1+ks_t)]) square([ks_L, ks_y1+ks_t+ks_yp]);
     translate([0,ks_yp]) circle(r=ks_rp, $fn=96);
 }
-module ks_lasche(y) hull(){ translate([0,y]) circle(r=4.6, $fn=32); translate([0, y-sign(y)*6]) square([13,1], center=true); }
+module ks_lasche(y) hull(){ translate([0,y]) circle(r=ks_lr, $fn=32); translate([0, y-sign(y)*(ks_lr+1)]) square([2*ks_lr,1], center=true); }
+// kleine Lasche an der Fuge, darueber eine 45-Grad-Schraege zur Wand (druckt ohne Stuetze)
+module ks_ohr(y) hull(){
+    translate([0,0,ks_g]) linear_extrude(ks_lt) ks_lasche(y);
+    translate([0, y-sign(y)*(ks_lr+0.5), ks_g]) linear_extrude(ks_lt+2*ks_lr) square([2*ks_lr,1], center=true);
+}
 
 // Eine Haelfte (z > 0). Oben und unten haben denselben Umriss, oben mit Knopfloch, unten mit Kabelloch und Muttern.
 module ks_haelfte(oben) difference(){
     union(){
         translate([0,0,ks_g]) linear_extrude(kh_top-ks_g) ks_umriss();
-        for(y=ks_ys) translate([0,0,ks_g]) linear_extrude(kh_top-ks_g) ks_lasche(y);   // Ohren ueber die ganze Hoehe
+        for(y=ks_ys) ks_ohr(y);
     }
     schaft_kanal();
     translate([0,ks_yp,-1]) cylinder(d=knopf_mutter, h=ks_z1+1, $fn=96);                                 // Topf innen
     translate([0,ks_yp,ks_z1-1]) cylinder(d=oben ? knopf_d+0.4 : 14, h=knopf_platte+2, $fn=96);         // Knopfloch / Kabelloch
     for(y=ks_ys) {
-        translate([0,y,-1]) cylinder(d=3.4, h=kh_top+2, $fn=20);                                         // Schraube M3
-        if(oben)  translate([0,y,ks_g+ks_lt]) cylinder(d=6.4, h=kh_top, $fn=32);                        // Schacht fuer den Schraubenkopf
-        else      translate([0,y,ks_g+1.6]) cylinder(d=6.6, h=kh_top, $fn=6);                           // Sechskantschacht fuer die Mutter
+        translate([0,y,-1]) cylinder(d=2.4, h=kh_top+2, $fn=16);                                         // Schraube M2
+        if(oben)  translate([0,y,ks_g+ks_lt]) cylinder(d=4.4, h=kh_top, $fn=24);                        // Schacht fuer den Schraubenkopf
+        else      translate([0,y,ks_g+1.2]) cylinder(d=4.9, h=kh_top, $fn=6);                           // Sechskant fuer die Mutter M2
     }
 }
 module knopfschelle_oben()  ks_haelfte(true);

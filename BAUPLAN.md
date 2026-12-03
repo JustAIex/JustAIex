@@ -130,7 +130,7 @@ Preise sind Richtwerte aus dem Gedächtnis, bitte beim Bestellen prüfen (z. B. 
 | 7 | Metall-Einbautaster rund, 16 mm Gewinde, Schließer (vorhanden; mit RGB-Ring) | 1 | – |
 | 8 | Elko 470 µF, mind. 10 V | 1 | 0,50 |
 | 9 | Litze 2‑adrig, ca. 1 m (Tasterkabel) + dünne Schaltlitze | | 3 |
-| 10 | Schrauben: 4× M3×25, 4× M3×8, 4× M3×10, 2× M2×8, 2× Mutter M3 (am günstigsten als Sortiment M2/M3) | | 8 |
+| 10 | Schrauben: 4× M3×25, 4× M3×8, 2× M3×10, 4× M2×8, 2× Mutter M2 (am günstigsten als Sortiment M2/M3) | | 8 |
 | 11 | Kabelbinder 200 × 3,6 mm (Sattel) und 100 × 2,5 mm (Servo, Taster, Kabel) | je 10 | 3 |
 | 12 | Schrumpfschlauch Ø 6–8 mm (Fingerspitzen), Moosgummi 2 mm, doppelseitiges Klebeband | | 3 |
 | 13 | PLA‑Filament, ca. 165 g (eine 1‑kg‑Rolle reicht) | | 4 |
@@ -251,15 +251,15 @@ Neu gedruckte Gehäuse (`druck/gehaeuse_mit_logo.3mf`, `druck/ballgreifer_druckp
 
 Für den runden **Metall-Taster mit RGB-Ring** (vom Foto mit 1‑Euro‑Münze vermessen: Gewinde ca. 16 mm, Rand/Mutter ca. 22 mm, hinter der Platte ca. 19 mm plus 4 mm Lötfahnen).
 
-Eine **zweiteilige Schelle um den Schaft** direkt über dem Griff („Viereckteil“). **Beide Hälften haben denselben Umriss**: eine Kappe über dem Schaft und daneben ein runder Topf für den Taster, geteilt in der Mitte. Der Knopf schaut oben bündig heraus, nur 2,5 mm über der Schaftfläche. Die obere Hälfte hat das Knopfloch, die untere an derselben Stelle ein Loch für Lötfahnen und Kabel.
+Eine **zweiteilige Schelle um den Schaft** direkt über dem Griff („Viereckteil“). **Beide Hälften haben denselben Umriss**: eine Kappe über dem Schaft und daneben ein runder Topf für den Taster, geteilt in der Mitte. Der Knopf schaut oben bündig heraus, nur 2 mm über der Schaftfläche. Die obere Hälfte hat das Knopfloch, die untere an derselben Stelle ein Loch für Lötfahnen und Kabel.
 
-Seitlich hat jede Hälfte ein rundes **Ohr**. Die Ohren treffen sich in der Mitte und werden auf beiden Seiten mit einer **kleinen Schraube M3×10 und Mutter** zusammengezogen: der Schraubenkopf versenkt sich von oben in einem Schacht, die Mutter steckt unten in einem Sechskantschacht. Zwischen den Hälften bleiben 1,5 mm Fuge, damit die Schelle beim Anziehen klemmt.
+Seitlich hat jede Hälfte eine **kleine Lasche** direkt an der Fuge. Die Laschen treffen sich in der Mitte mit nur **1 mm Abstand** und werden auf beiden Seiten mit einer **Schraube M2×8 und Mutter** zusammengezogen (dieselbe Schraube wie an der Koppelstange). Der Schraubenkopf sitzt in einem kleinen Schacht, die Mutter in einem Sechskant. Jede Hälfte ist 26 × 66 × 12 mm.
 
 ![Knopfschelle](bilder/13_knopfhalter.png)
 
 1. Taster von oben in die obere Hälfte stecken, von unten mit seiner Mutter festdrehen. Kabel an die **zwei goldenen Fahnen** löten (eine an D1, eine an GND vom XIAO). C, R, G, B bleiben frei.
-2. Zwei **M3‑Muttern** von unten in die Sechskantschächte der unteren Hälfte schieben, bis sie anstoßen. Beide Hälften um den Schaft legen.
-3. In beide Ohren von oben eine **Schraube M3×10** stecken und gleichmäßig anziehen.
+2. Zwei **M2‑Muttern** von unten in die Sechskante der unteren Hälfte schieben, bis sie anstoßen. Beide Hälften um den Schaft legen.
+3. In beide Laschen von oben eine **Schraube M2×8** stecken und gleichmäßig anziehen.
 4. Das Kabel läuft durch das Loch in der unteren Hälfte heraus und am Rahmen entlang zum Gehäuse.
 5. Druck: beide Hälften mit der **großen Außenfläche nach unten** aufs Bett, so liegen sie auch in der Datei. Keine Stützen, keine Brücken.
 
