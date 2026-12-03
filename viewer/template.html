@@ -288,8 +288,8 @@ p=part({id:'lader',pos:12,name:'Elko 470 µF',kind:'kauf',qty:1,color:0x2B2F36,
 o=new THREE.Mesh(new THREE.CylinderGeometry(4,4,12,24),mat(p,p.color)); o.rotation.z=Math.PI/2; o.position.set(18,6,-64);
 item(p,grp(o),[0,0,30]); anchor(p,o,0,0,0);
 
-p=part({id:'stepup',pos:13,name:'Step-Up-Wandler 5 V',kind:'kauf',qty:1,color:0x8B4FC4,
-  wo:'Auf dem Träger über dem Servo, Platz bis 36 × 17 mm.',wie:'Doppelseitiges Klebeband.'});
+p=part({id:'stepup',pos:13,name:'Step-Up 5 V (optional)',kind:'kauf',qty:1,color:0x8B4FC4,
+  wo:'Nur falls später mehr Kraft nötig ist: Platz auf dem Träger über dem Servo, bis 36 × 17 mm.',wie:'Ohne Step-Up hängt der Servo direkt am Akku.'});
 o=item(p,grp(box(p,mat(p,p.color),-30,6,-0.5,16.5,-62,-60),box(p,mat(p,0x4A4F57),-16,-8,4,12,-64.4,-62)),[0,0,30]); anchor(p,o,-12,8,-63);
 
 p=part({id:'lipo',pos:14,name:'LiPo-Akku 3,7 V',kind:'kauf',qty:1,color:0xAEB6C0,
@@ -517,7 +517,7 @@ const INHALT=['gehaeuse','kralle','spule','koppel','anschlag','deck','servo','ho
 const STEPS=[
  {t:'Elektronik auf den Träger',show:['deck','pico','lader','stepup','lipo'],focus:['pico','lader','stepup','lipo'],dir:V(.5,.6,-.65),off:Object.assign(same(['pico','lader','stepup'],[0,0,-12]),{lipo:[0,0,12]}),
   need:'Elektronikträger (7), XIAO (11), Elko (12), Step-Up (13), Akku (14)',
-  text:'<p>Zuerst alles nach Schaltplan verlöten und das Programm auf den XIAO spielen.</p><p>XIAO, Step-Up und Elko kommen auf die Oberseite des Trägers. Die USB-C-Buchse des XIAO zeigt zur Wand mit den Öffnungen. Der Akku klebt auf der Unterseite.</p>'},
+  text:'<p>Zuerst alles nach Schaltplan verlöten und das Programm auf den XIAO spielen.</p><p>XIAO und Elko kommen auf die Oberseite des Trägers. Die USB-C-Buchse des XIAO zeigt zur Wand mit den Öffnungen. Der Akku klebt auf der Unterseite.</p>'},
  {t:'Antrieb vormontieren',show:['servo','horn','koppel','spule'],focus:['horn','koppel','spule'],dir:V(1,.15,-.35),
   need:'Servo (9), Servohorn (10), Koppelstange (5), Schieber (4), 2× M2×8',
   text:'<p>Servo einschalten, damit er auf „offen“ steht. Horn aufstecken und festschrauben.</p><p>Koppelstange mit je einer M2×8 am Horn und an der Lasche des Schiebers befestigen. Alles muss sich leicht drehen. Das geht nur außerhalb des Gehäuses.</p>'},

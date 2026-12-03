@@ -6,8 +6,8 @@
 //
 // Anschluesse:  Servo-Signal (orange) -> D0
 //               Taster zwischen D1 und GND
-//               Servo rot -> 5 V vom Step-Up, Servo braun -> GND
-//               Akku an BAT+/BAT- (Rueckseite), Step-Up NICHT an den 5V-Pin des XIAO
+//               Servo rot -> Akku + (hinter dem Schalter), Servo braun -> Akku -
+//               Akku an BAT+/BAT- (Rueckseite), Elko 470 uF parallel zum Servo, 5V-Pin frei lassen
 
 // GPIO-Nummern direkt, damit es mit beiden Board-Eintraegen geht:
 // XIAO-Beschriftung D0 = GPIO1, D1 = GPIO0, gelbe LED = GPIO27

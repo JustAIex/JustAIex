@@ -164,27 +164,27 @@ Pico GP14 (Pin 19) ─► Taster ─► Pico GND (Pin 18)
 
 ### Variante: Seeed XIAO ESP32-C5 statt Pico
 
-Der XIAO ESP32-C5 ist 21 × 17,8 mm groß und hat laut Seeed einen **eingebauten Akku-Lader** mit Schutzschaltung (Chip SGM40567). Das Lademodul TP4056 fällt damit weg: Der Akku wird über die USB-C-Buchse des XIAO geladen.
+Der XIAO ESP32-C5 ist 21 × 17,8 mm groß und hat laut Seeed einen **eingebauten Akku-Lader** mit Schutzschaltung (Chip SGM40567). Das Lademodul TP4056 fällt damit weg: Der Akku wird über die USB-C-Buchse des XIAO geladen. Ein Step-Up ist nicht nötig.
 
 ![Anordnung auf dem Elektronikträger](bilder/10_elektronik_anordnung.png)
 
-```
-Akku + ─► Schiebeschalter ─┬─► XIAO BAT+  (Lötpads auf der Rückseite)
-                           └─► Step-Up IN+
-Akku − ────────────────────┬─► XIAO BAT−
-                           └─► Step-Up IN−
+**Ohne Step-Up (so wird es gebaut):** Der Servo hängt direkt am Akku. Mit 3,7 bis 4,2 V läuft der MG90S etwas langsamer und schwächer als mit 5 V, für den Ball reicht das.
 
-Step-Up OUT+ (5 V) ─┬─► Servo rot          (NICHT an XIAO 5V!)
-                    └─► Elko +
-Step-Up OUT− (GND) ─┬─► Servo braun
-                    ├─► Elko −
-                    └─► XIAO GND
+```
+Akku + ─► Schiebeschalter ─┬─► XIAO BAT+   (Lötpads auf der Rückseite)
+                           ├─► Servo rot
+                           └─► Elko +
+Akku − ────────────────────┬─► XIAO BAT−
+                           ├─► Servo braun
+                           └─► Elko −      (Seite mit dem Streifen)
 
 XIAO D0 ─► Servo orange (Signal)
 XIAO D1 ─► Taster ─► XIAO GND
 ```
 
-- **Step-Up nicht an den 5V-Pin des XIAO:** Der 5V-Pin hängt am Lader. Kämen dort 5 V vom Step-Up an, würde der Akku sich über den Step-Up selbst „laden“.
+- **Nichts an den 5V-Pin des XIAO anschließen.** Der hängt am Lader und ist nur für USB da.
+- Der **Elko** ist Pflicht: Er puffert die Stromspitzen des Servos, sonst kann der XIAO beim Anfahren neu starten.
+- Mehr Kraft gibt es später mit einem 5‑V‑Step‑Up (z. B. Pololu U3V12F5). Dann hängen Servo rot und Elko + an dessen Ausgang statt am Akku, der Rest bleibt gleich. Platz dafür ist auf dem Träger vorgesehen.
 - **Laden:** Schalter auf **Ein** und USB-C einstecken. Beim XIAO leuchtet die Lade-LED.
 - Programm: `firmware/ballgrip_xiao_c5/ballgrip_xiao_c5.ino` (Arduino IDE, Board „XIAO_ESP32C5“, Paket „esp32“ von Espressif ab 3.3.1).
 - Die WLAN-Antenne wird nicht gebraucht. Abstecken oder ins Gehäuse legen.
