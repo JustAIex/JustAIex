@@ -189,6 +189,11 @@ XIAO D1 ─► Taster ─► XIAO GND
 - **Laden:** Schalter auf **Ein** und USB-C einstecken. Beim XIAO leuchtet die Lade-LED.
 - Programm: `firmware/ballgrip_xiao_c5/ballgrip_xiao_c5.ino` (Arduino IDE, Board „XIAO_ESP32C5“, Paket „esp32“ von Espressif ab 3.3.1).
 - Die WLAN-Antenne wird nicht gebraucht. Abstecken oder ins Gehäuse legen.
+- **Befestigung des XIAO:** mit doppelseitigem Klebeband auf den Träger, zwischen die kleine **Rückwand** und die beiden **Seitenführungen**. Die USB-C-Buchse zeigt in die Wandöffnung. Beim Einstecken des Kabels drückt der XIAO gegen die Rückwand und kann nicht nach hinten rutschen.
+- **Vorher löten:** Die Akkukabel an die BAT-Pads auf der Rückseite löten, *bevor* der XIAO festgeklebt wird. Sie gehen durch den **Schlitz im Träger** direkt nach unten zum Akku. Das Antennenkabel läuft durch die Kerbe in der Rückwand.
+- Die USB-C-Öffnung im Gehäuse ist 14 mm breit, damit auch dicke Stecker ganz hineingehen. Die zweite Öffnung daneben ist geschlossen.
+
+![Träger mit Anschlägen für den XIAO](bilder/11_traeger_xiao.png)
 - **Platz:** Oben auf dem Träger sind 9 mm Höhe frei (Bauteile höchstens 8 mm). Der Akku unter dem Träger liegt neben der Servo-Halteplatte und darf bis etwa 36 × 29 × 9 mm groß sein.
 
 ## 6. Zusammenbau

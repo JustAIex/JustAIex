@@ -238,9 +238,8 @@ module gehaeuse() difference(){
     zbox(-27, -23.5, y_s-sv_off-1, y_s-sv_off+sv_L+1, z_s+sv_W/2+2, z_s+sv_W/2+4);
     // Kernloecher in den Pfosten fuer die Servo-Halteplatte (M3 direkt ins PLA)
     for(y=sh_ys) translate([sh_xs, y, z_s-sv_W/2-eps]) cylinder(d=core_d, h=9, $fn=20);
-    // USB-Ausschnitte (+x): Pico (Micro-USB) und Lademodul (USB-C)
-    zbox(in_w/2-1, box_w/2+1, -15.7, -4.1, z_sf-1, -59.5);
-    zbox(in_w/2-1, box_w/2+1,   5.6, 18.2, z_sf-1, -59.5);
+    // USB-C-Oeffnung fuer den XIAO (+x), 14 mm breit fuer dicke Stecker
+    zbox(in_w/2-1, box_w/2+1, xiao_y-7, xiao_y+7, z_sf-1, -59.5);
     // Schiebeschalter + Kabelausgang (-x)
     zbox(-box_w/2-1, -in_w/2+1, -9.5, -0.7, -66.6, -62.4);
     zbox(-box_w/2-1, -in_w/2+1, 14.5, 18, z_sf-1, -65);   // Kabelausgang Taster (Ecke weg von der Logo-Seite)
@@ -296,10 +295,27 @@ module binder() for(x=tie_x) {
 }
 
 // ---------------------------------------------------------------- Elektroniktraeger
+// XIAO ESP32-C5 (21 x 17,8 mm): liegt mit der USB-C-Buchse an der +x-Wand
+xiao_L = 21;  xiao_B = 17.8;
+xiao_x1 = in_w/2 - 0.3;               // Vorderkante an der Gehaeusewand
+xiao_x0 = xiao_x1 - xiao_L;           // Hinterkante
+xiao_y  = -9.9;                       // Mitte quer
+xiao_anschlag_h = 3;                  // Hoehe der Anschlaege (Klebeband ~1 mm + Platine 1 mm + Luft)
+
 module deck() difference(){
-    translate([0,0,z_deck0-deck_t]) linear_extrude(deck_t) rrect(in_w-0.6, in_d-0.5, 2);
+    union(){
+        translate([0,0,z_deck0-deck_t]) linear_extrude(deck_t) rrect(in_w-0.6, in_d-0.5, 2);
+        // Anschlaege fuer den XIAO (Seite zum Sattel hin, also -z)
+        zt = z_deck0-deck_t;
+        zbox(xiao_x0-1.8, xiao_x0-0.3, xiao_y-xiao_B/2-1.3, xiao_y+xiao_B/2+1.3, zt-xiao_anschlag_h, zt+eps); // Rueckwand
+        for(sy=[-1,1]) zbox(xiao_x0-0.3, xiao_x0+2.5, xiao_y+sy*(xiao_B/2+0.3), xiao_y+sy*(xiao_B/2+1.3), zt-xiao_anschlag_h, zt+eps); // Seitenfuehrungen
+    }
     zbox(-31, -20, -in_d/2-1, -in_d/2+5, z_deck0-deck_t-1, z_deck0+1);   // Kabeldurchfuehrung
     zbox(-10, 0, in_d/2-4, in_d/2+1, z_deck0-deck_t-1, z_deck0+1);
+    // Kerbe in der Rueckwand fuer das Antennenkabel
+    zbox(xiao_x0-3, xiao_x0, xiao_y-2.5, xiao_y+2.5, z_deck0-deck_t-xiao_anschlag_h-1, z_deck0-deck_t+eps);
+    // Schlitz unter dem XIAO fuer die Akkukabel (BAT-Pads auf der Rueckseite)
+    zbox(xiao_x0+5, xiao_x0+15, xiao_y-3, xiao_y+3, z_deck0-deck_t-1, z_deck0+1);
 }
 
 // ---------------------------------------------------------------- Tasterhalter (am Griff)
@@ -340,8 +356,8 @@ module antrieb(theta) {
 }
 module elektronik_dummy() {
     color("Silver")      zbox(-9,27,-14.5,14.5, z_deck0, z_deck0+6);              // Akku (unter dem Traeger, neben der Servo-Halteplatte)
-    color("#202024")     zbox(12.3,33.3,-18.8,-1.0, -61,-60);                     // Seeed XIAO ESP32-C5, 21 x 17,8
-    color("LightGray")   zbox(30.8,34.6,-14.4,-5.4, -64.2,-61);                   // USB-C zur Wandoeffnung
+    color("#202024")     zbox(xiao_x0,xiao_x1,xiao_y-xiao_B/2,xiao_y+xiao_B/2, -62,-61); // Seeed XIAO ESP32-C5 auf 1 mm Klebeband
+    color("LightGray")   zbox(xiao_x1-2.5,xiao_x1+1.3,xiao_y-4.5,xiao_y+4.5, -65.2,-62); // USB-C zur Wandoeffnung
     color("Purple")      zbox(-30,6,-0.5,16.5, -62,-60);                          // Step-Up (Platz bis 36 x 17)
     color("#2B2F36")     translate([12,6,-64]) rotate([0,90,0]) cylinder(d=8, h=12, $fn=24); // Elko 470 uF
 }
@@ -417,7 +433,7 @@ if(part=="gehaeuse") rotate([180,0,0]) gehaeuse();                        // Bas
 if(part=="kralle")   kralle_print();                                      // 4x drucken
 if(part=="spule")    translate([0,0,sp_h/2]) rotate([180,0,0]) spule();
 if(part=="anschlag") anschlag();
-if(part=="deck")     translate([0,0,-z_deck0+deck_t]) deck();
+if(part=="deck")     translate([0,0,z_deck0]) rotate([180,0,0]) deck();   // Anschlaege nach oben
 if(part=="halter")   translate([0,0,-(z_s-sv_W/2-sh_t)]) servo_halter_komplett();   // flach aufs Druckbett, Leiste oben
 if(part=="v_halter") servo_halter_komplett();
 if(part=="koppel")   koppel();

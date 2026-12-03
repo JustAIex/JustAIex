@@ -284,8 +284,8 @@ p=part({id:'shalter',pos:21,name:'Servo-Halteplatte',kind:'druck',qty:1,color:0x
 o=item(p,edged(p,geo('halter'),mat(p,p.color)),[0,0,55]); anchor(p,o,-14.75,4,-50.5);
 
 p=part({id:'pico',pos:11,name:'Seeed XIAO ESP32-C5',kind:'kauf',qty:1,color:0x202024,
-  wo:'Oben auf dem Träger an der Wand mit den Öffnungen. USB-C zeigt in die untere Öffnung.',wie:'Doppelseitiges Klebeband. Lädt über USB-C auch den Akku.'});
-o=item(p,grp(box(p,mat(p,p.color),12.3,33.3,-18.8,-1.0,-61,-60),box(p,mat(p,0xB8BEC6),30.8,34.6,-14.4,-5.4,-64.2,-61),box(p,mat(p,0xC9A94A),12.6,14.6,-10.9,-8.9,-62,-61)),[0,0,30]); anchor(p,o,22,-10,-62);
+  wo:'Oben auf dem Träger zwischen Rückwand und Gehäusewand. USB-C zeigt in die Wandöffnung.',wie:'Doppelseitiges Klebeband. Die Rückwand hält ihn beim Einstecken. Lädt über USB-C auch den Akku.'});
+o=item(p,grp(box(p,mat(p,p.color),12.3,33.3,-18.8,-1.0,-62,-61),box(p,mat(p,0xB8BEC6),30.8,34.6,-14.4,-5.4,-65.2,-62),box(p,mat(p,0xC9A94A),12.6,14.6,-10.9,-8.9,-63,-62)),[0,0,30]); anchor(p,o,22,-10,-62);
 
 p=part({id:'lader',pos:12,name:'Elko 470 µF',kind:'kauf',qty:1,color:0x2B2F36,
   wo:'Liegend auf dem Träger neben dem XIAO.',wie:'Angelötet an 5 V und GND vom Step-Up. Streifen = Minus.'});
