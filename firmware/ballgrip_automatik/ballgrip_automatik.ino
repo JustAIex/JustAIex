@@ -8,6 +8,14 @@
 //            -> Ball nehmen -> nach 1,5 s schliesst der Greifer wieder
 // Ein Druck waehrend des Ablaufs bricht ihn ab und schaltet sofort um.
 //
+// Gelbe LED auf dem XIAO:
+//   normal, offen ............ aus
+//   normal, zu ............... dauerhaft an
+//   Automatik, offen ......... kurzer Blitz jede Sekunde
+//   Automatik, zu ............ an, jede Sekunde kurz aus
+//   2 s bis zum Oeffnen ...... schnelles Blinken
+//   1,5 s bis zum Schliessen . Doppelblitz ("Ball nehmen")
+//
 // Anschluesse: Servo-Signal an D0 (GPIO1), Taster zwischen D1 (GPIO0) und GND, LED an GPIO27.
 
 const int SERVO_PIN  = 1;   // D0
@@ -23,6 +31,7 @@ const unsigned long ZEIT_BIS_OEFFNEN = 2000;  // ms nach dem Greifen, bis die Kr
 const unsigned long ZEIT_BIS_ZU      = 1500;  // ms nach dem Oeffnen, bis sie wieder schliesst
 const unsigned long KLICK_FENSTER    = 400;   // ms: so lange wird auf den naechsten Klick gewartet
 const unsigned long ENTPRELLEN       = 30;    // ms
+const int LED_AN = HIGH;                       // falls die LED genau falsch herum leuchtet: LOW eintragen
 // ---------------------------------------------------------------------
 
 const int PWM_FREQ = 50;
@@ -47,22 +56,31 @@ void setzeWinkel(int grad) {
   ledcWrite(SERVO_PIN, duty);
 }
 
+// LED-Muster je nach Zustand (wird staendig aufgerufen, auch waehrend der Servo faehrt)
+void ledAktualisieren() {
+  unsigned long t = millis();
+  bool an;
+  if (ablauf == WARTE_OEFFNEN)         an = (t / 100) % 2;                              // schnelles Blinken
+  else if (ablauf == WARTE_SCHLIESSEN) { unsigned long p = t % 600; an = p < 100 || (p >= 200 && p < 300); }  // Doppelblitz
+  else if (automatik)                  an = geschlossen ? (t % 1000) < 850 : (t % 1000) < 120;
+  else                                 an = geschlossen;
+  digitalWrite(LED_PIN, an ? LED_AN : !LED_AN);
+}
+
 void fahre(int ziel) {
   int richtung = (ziel > winkel) ? 1 : -1;
-  while (winkel != ziel) { winkel += richtung; setzeWinkel(winkel); delay(SCHRITT_MS); }
+  while (winkel != ziel) { winkel += richtung; setzeWinkel(winkel); ledAktualisieren(); delay(SCHRITT_MS); }
 }
 
 void schliessen() {
   fahre(WINKEL_ZU);
   geschlossen = true;
-  digitalWrite(LED_PIN, HIGH);
   Serial.println("zu");
 }
 
 void oeffnen() {
   fahre(WINKEL_AUF);
   geschlossen = false;
-  digitalWrite(LED_PIN, LOW);
   Serial.println("auf");
 }
 
@@ -141,5 +159,6 @@ void loop() {
     ablauf = RUHE;
   }
 
+  ledAktualisieren();
   delay(2);
 }
